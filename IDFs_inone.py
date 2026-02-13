@@ -18,25 +18,21 @@ from PIL import Image, ImageChops
 
 import pickle
 
-def IDF_handler(image_path, seasons=True, entries=11, retry=False):
-    if retry == False:
-        seasonspkl = "/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/pickel/rIDF_Seasons.pkl"
-        
-            
-        if os.path.exists(seasonspkl):
-            with open(seasonspkl, "rb") as f:
+def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, retry=False):
+    file = save_path+"rIDF_Seasons.pkl"
+    if retry == True:        
+        if os.path.exists(save_path):
+            with open(file, "rb") as f:
                 loc_roll_diffs, loc_names = pickle.load(f)
     
     else:
         images_by_loc = sort_imagesby_loc(image_path)
         loc_names = [i[0] for i in images_by_loc]
         sorted_by_datetime = sort_by_datetime(images_by_loc)
-        
-        loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path) # [location[0], startdate, examples_outs], [location[0], startdate, examples_outs]...
-        # [location[0], startdate, example_outs]
-        
+        loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path) #
         # time is in loc_roll_diffs[:][2][2]
-        with open(r"/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/pickel/rIDF_Seasons.pkl", "wb") as f:
+        
+        with open(file, "wb") as f:
             pickle.dump([loc_roll_diffs, loc_names], f)
 
 
@@ -46,85 +42,69 @@ def IDF_handler(image_path, seasons=True, entries=11, retry=False):
 def IDF_Blankhandler(image_path, seasons=True, entries=11):
     images_by_loc = sort_imagesby_loc(image_path)
     loc_names = [i[0] for i in images_by_loc]
-    #sorted_by_datetime = sort_by_datetime(images_by_loc)
-    #loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path) # [location[0], startdate, examples_outs], [location[0], startdate, examples_outs]...
-    # time is in loc_roll_diffs[:][2][2]
+
     Blankmultiplot(loc_names,loc_names=loc_names, seasons=seasons, entries= entries)
-    
-# [location[0],            startdate,                   examples_outs]
-# [location name, date first image taken '100323', list of pixel differences]
 
 
 def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition = "", entries=11, seasons=True): #  w_space=-0.45, h_space=0.01,
     cols = ['2D', '3D']
     rows = ['Location']
-    # time is in chosen_figs[k][2][2]
-    
-    #read_images, read_3d, read_names, read_3d_names = read_image_path(chosen_figs)
-    #print(f"len of read_images {len(read_images)}")
-    #print(f"names of 3d images")
-    #print(read_3d_names)
-    #print("names of 2d images")
-    #print(read_names)
-    
+    blank = cv2.imread("C:/Users/frogl/LecunBackup_repo/AntvisBackup/Assets/WhiteBlank.jpg")
     rownum = int(np.ceil(entries / 2))
     wrap_num = entries - rownum
 
-    """fig = plt.figure(figsize=(20,20)) #
-    gs = fig.add_gridspec(rownum, 4, wspace=w_space, hspace=h_space) #
-
-    axarr = np.empty((rownum, 4), dtype = object) #
-    
-    for i in range(rownum): #
-        for j in range(4): #
-            if j in [0, 2]: #
-                axarr[i, j] = fig.add_subplot(gs[i, j]) # 2D
-            else:
-                axarr[i, j] = fig.add_subplot(gs[i,j], projection = '3d') #"""
-
     f, axarr = plt.subplots(rownum, 4, figsize=(23, 23), gridspec_kw = {'wspace':w_space, 'hspace':h_space, 'width_ratios':[1, 1, 1, 1]},subplot_kw={'projection': '3d'}) # , constrained_layout=True
 
-
+    """
     colvar1 = 0
-    colvar2 = 3
+    colvar2 = 2#3
     
     for location in range(len(chosen_figs)):
         row = location
         if row > rownum-1:
             row -= rownum
-            colvar1 = 3
-            colvar2 = 6
+            colvar1 = 1#3
+            colvar2 = 4#6
         for col in range(colvar1, colvar2):
-            if col == 1 or col == 4:
+            
+            if col == 0 or col == 2:
+    
+    """
+    colvar1 = 0
+    colvar2 = 2#3
+    
+    for location in range(len(chosen_figs)):
+        row = location
+        if row > rownum-1:
+            row -= rownum
+            colvar1 = 1#3
+            colvar2 = 4#6
+        for col in range(colvar1, colvar2):
+            if col == 0 and row == 5:
+                plt.imshow(blank)
+                plt.show()
+            if col == 0 or col == 2: #1 4
                 continue
-            elif col == 2 or col == 5:
+            elif col == 1 or col == 3: # 2 5
                 continue
             else:
                 continue
 
-    
+    # Add Row Labels
     for row in range(rownum):
+        #if row == 5 and 
         loc_left = loc_names[row]
-        
-        axarr[row, 0].text2D(0.0001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
+        print("Blank Multiplot. row in range row labels. loc left", loc_left)
+        if loc_left.upper() =='l6'.upper():
+            continue
+        else:
+            axarr[row, 0].text2D(0.0001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
                            rotation=0, va='center', ha='right', fontsize=18, fontweight='bold', alpha=0.9)
         
         loc_right = loc_names[row + wrap_num]
         axarr[row, 2].text2D(0.0001, 0.5, s=loc_right.upper(), transform=axarr[row, 2].transAxes,
                            rotation=0, va='center', ha='right', fontsize=18, fontweight='bold', alpha=0.9)
         
-        
-    """for i in range(rownum):
-        for j in [0, 3]:
-            axarr[i, j].set_frame_on(False)
-            axarr[i, j].set_yticks([])
-            axarr[i, j].set_xticks([])
-            axarr[i, j].set_zticks([])
-            #axarr[i, j].patch.set_alpha(0.9)
-            #axarr[i, j].patch.set_color('white')
-            #axarr[i, j].set_visible(False)
-            
-            #axarr[i, j].plot([0, 1], [0.5, 0.5], color='lightgreen', lw =5)"""
         
     f.lines.append(Line2D([0.5, 0.5], [0.15, 0.85], # Line to visually split multiplot into 2
                         transform=f.transFigure,
@@ -149,13 +129,7 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
     cols = ['2D', '3D']
     rows = ['Location']
     # time is in chosen_figs[k][2][2]
-    
-    #read_images, read_3d, read_names, read_3d_names = read_image_path(chosen_figs)
-    #print(f"len of read_images {len(read_images)}")
-    #print(f"names of 3d images")
-    #print(read_3d_names)
-    #print("names of 2d images")
-    #print(read_names)
+
     
     rownum = int(np.ceil(entries / 2))
     wrap_num = entries - rownum
@@ -172,27 +146,21 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
     
     for i in range(rownum): #
         for j in range(4): #
-            if j in [0, 2]: #
+            if i == 5 and j == 2:
+                continue
+            if j in [0, 2]: # Alternating
                 axarr[i, j] = fig.add_subplot(gs[i, j]) # 2D
                 pos = axarr[i, j].get_position()
                 if j == 0:
                     axarr[i, j].set_position([pos.x0 +0.04, pos.y0, pos.width, pos.height-0.003])
                 else:
                     axarr[i, j].set_position([pos.x0 +0.04, pos.y0, pos.width, pos.height-0.003])
-                #fig.subplots_adjust(left=0.25, right=0.7)#(hspace=0.7, wspace=0.7) 
-                #else:
-                #    axarr[i, j].set_position([pos.x0 +0.04, pos.y0, pos.width, pos.height])
+
             else:
                 axarr[i, j] = fig.add_subplot(gs[i,j], projection = '3d') #
                 pos = axarr[i, j].get_position()
                 axarr[i, j].set_position([pos.x0, pos.y0, pos.width, pos.height])#+0.02
-                #fig.subplots_adjust(left=0.00001)
-                
-    #plt.subplots_adjust(left=0.15)
 
-    #fig, axarr = plt.subplots(rownum, 4, figsize=(23, 23), gridspec_kw = {'wspace':w_space, 'hspace':h_space, 'width_ratios':[1, 1, 1, 1]},subplot_kw={'projection': '3d'}) # , constrained_layout=True
-
-    
 
     print('len chosen figs',len(chosen_figs))
     #                          x           y
@@ -200,9 +168,7 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
                     transform=fig.transFigure,
                     color='lightgray', lw=3, clip_on=False))
     
-    """for location in range(len(chosen_figs)-1):
-        for row in range(rownum):
-            for col in range(4):"""
+
     colvar1 = 0
     colvar2 = 2#3
     
@@ -214,7 +180,6 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
             colvar2 = 4#6
         for col in range(colvar1, colvar2):
             
-            ## [location[0], startdate, example_outs]
             if col == 0 or col == 2:
                 # 2D version of plot
                 f = threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0] ,rotate_axis = True, seasons=seasons) # 2D
@@ -223,16 +188,12 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
                 # 3D verion of plot
                 f = threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0], seasons=seasons) # 3D
             else:
-                #axarr[row, col].set_visible(False)
                 continue
 
     
     for row in range(rownum):
         loc_left = loc_names[row]
         loc_right = loc_names[row + wrap_num]
-        #axarr[row, 0].set_visible(False)
-        #axarr[row, 3].set_visible(False)
-        #                      x       y
 
         """if rotate_axis == False:
         axarr[row, 0].text2D(0.001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
@@ -513,7 +474,7 @@ def get_roll_diffs(sorted_by_datetime, image_path):
             if len(location[1]) <=0:
                 continue
             example_outs, _, startdate = get_rollDifferences(location[1], type='rIDF', image_path = image_path)
-            roll_differences.append([location[0], startdate, example_outs])
+            roll_differences.append([location[0], startdate, example_outs[1:]])
         return roll_differences
 
 
