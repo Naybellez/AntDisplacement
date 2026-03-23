@@ -30,7 +30,7 @@ def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/S
         if os.path.exists(save_path):
             with open(file, "rb") as f:
                 loc_roll_diffs, loc_names = pickle.load(f)
-                print(len(loc_names))#, loc_names[0])
+                #print(len(loc_names))#, loc_names[0])
                 #print("IDF handler. loc_names", loc_names)
     
     
@@ -196,52 +196,44 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
         row = location
         if row > rownum-1:
             row -= rownum
-            colvar1 = 1#3
+            colvar1 = 2#3
             colvar2 = 4#6
         for col in range(colvar1, colvar2):
+            #print('its a col')
+            #print(col)
             
             if col == 0 or col == 2:
                 # 2D version of plot
-                f = threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0] ,rotate_axis = True, seasons=seasons) # 2D
+                threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0] ,rotate_axis = True, seasons=seasons) # 2D
                 
             elif col == 1 or col == 3:
                 # 3D verion of plot
-                f = threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0], seasons=seasons) # 3D
+                threeD_imageDiffPlot_forMulti(chosen_figs[location][2],axarr[row, col], start_date = chosen_figs[location][1], locname = chosen_figs[location][0], seasons=seasons) # 3D
             else:
                 continue
 
     
     for row in range(rownum):
+        # Add row/ locations labels 
         print(f"loc names {locationNames}")
 
         loc_left = locationNames[row]
         loc_right = locationNames[row + wrap_num]
 
-        """if rotate_axis == False:
-        axarr[row, 0].text2D(0.001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
-                           rotation=0, va='center', ha='left', fontsize=18, fontweight='bold')
-        
-        
-        axarr[row, 2].text2D(0.001, 0.5, s=loc_right.upper(), transform=axarr[row, 2].transAxes,
-                           rotation=0, va='center', ha='left', fontsize=18, fontweight='bold')
-        else:"""
         axarr[row, 0].text(-0.6, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
                            rotation=0, va='center', ha='left', fontsize=18, fontweight='bold')
-        
         
         axarr[row, 2].text(-0.6, 0.5, s=loc_right.upper(), transform=axarr[row, 2].transAxes,
                            rotation=0, va='center', ha='left', fontsize=18, fontweight='bold')
         
-        
     for i in range(rownum):
+        # remove 3D grid from the 2D plots
         for j in [0, 2]:
             axarr[i, j].set_frame_on(False)
-            #axarr[i, j].set_yticks([])
-            #axarr[i, j].set_xticks([])
-            #axarr[i, j].set_zticks([])
             axarr[i, j].patch.set_alpha(0.0)
             axarr[i, j].patch.set_color('white')
 
+    # Colour maps for groupings of seasons or time of day
     c_map = {"spring": '#50c878',
                      "summer" : '#ffa501',
                      "autumn" : '#640d5f',
@@ -277,14 +269,9 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
     #plt.show()
 
 def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, azm=0, count_cent=1, locname ="", save_loc = '/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/rIDF/Multi/Unwrapped/', start_date="", seasons=True):
-    #fig= plt.figure(figsize=(10, 8), constrained_layout=True)
-    #gs = GridSpec(1, 1,figure=ax)#  width_ratios=[8, 1], wspace=0.1, 
-    
-    #ax1 = ax.add_subplot(gs[0], projection='3d')
     
     rolls = np.arange(-226, 226, 1)
-    
-    
+
     if rotate_axis == False: # 3D
         ax1.set_xlabel('Rotation', fontweight='bold')
         ax1.set_zlabel('r IDF', fontweight='bold', rotation='vertical')
@@ -292,12 +279,8 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
         
     else: # 2D
         ax1.set_xlabel('Time (days)', fontweight='bold')
-        #ax1.set_xticks([])
         ax1.set_ylabel('min r IDF', fontweight='bold', rotation='vertical')
-        #ax1.xaxis.set_visible(False)
-    #ax1.set_zlabel('Image Difference')
     
-    # side wise, print every x 10
     
     #width = 452
     mins = []
@@ -306,17 +289,11 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
     count = 0
     
     ## [location[0], startdate, example_outs]
-    for idx, dateresults in enumerate(example_outs):
-        #print(dateresults)
-
-        #print("len example outs: ",len(example_outs))
-        #print("len dateresults: ",len(dateresults))
-        #print('date results [0]',dateresults[0])
-        #print('date results [1]',dateresults[1])
+    for _, dateresults in enumerate(example_outs):
+        # dateresults = [timeSinceRef(s), tuple(rotation, result), TimeImageTaken]
         dates.append(dateresults[0])
         #times.append(dateresults[][])
         count +=1
-        #print(dates)
         ridf_vals = []
         for resulttuple in dateresults[1]:
             #[name, rotations, time]
@@ -331,44 +308,33 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
                  'afternoon': '#9400d3',
                  'evening': '#0a3052'}
 
-        #print(f"ridf_vals  : {ridf_vals}")
-        #print("")
-        #print(f"rolls {rolls}")
-        #print("")
-        #print(f"dateresults[0]]*len(ridf_vals) {dateresults[0]*len(ridf_vals)}")
         mins.append(min(ridf_vals))
-        #print(f"min ridf vals {min(ridf_vals)}")
+
         if seasons:
-            if count%count_cent == 0 :
-                season = get_equinox(start_date + timedelta(days = dateresults[0]))
-                if rotate_axis == False:
-                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map[season], label=season, alpha=0.1) # , norm(result) #  [0]*width
-                else:
-                    #ax1.plot([dateresults[0]], min(ridf_vals), color=c_map[season], label=season) # 2D # *len(ridf_vals)
-                    ax1.scatter([dateresults[0]], min(ridf_vals), color=c_map[season], label=season)
+            season = get_equinox(start_date + timedelta(days = dateresults[0]))
+            cmap = c_map
         else:
-            if count%count_cent == 0 :
-                MoA = get_MA(dateresults[2])
-                if rotate_axis == False:
-                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map2[MoA], label=MoA,  alpha=0.1)
-                else:#                x            y           
-                    #ax1.plot([dateresults[0]], min(ridf_vals), color=c_map2[MoA], label=MoA) # 2D # *len(ridf_vals)
-                    ax1.scatter([dateresults[0]], min(ridf_vals), color=c_map2[MoA], label=MoA)
-                #ax1.set_box_aspect((1, 1, 0.5))
-        #mins.append(min(ridf_vals))
-    
-    #if rotate_axis == True:
-    #    ax1.view_init(elev = elv, azim=azm)
-    
-    
-    #          x                   y                          z
+            season = get_MA(dateresults[2])
+            cmap = c_map2
+
+        if count%count_cent == 0 :
+            if rotate_axis == False:
+                # 3D
+                ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=cmap[season], label=season, alpha=0.1) # , norm(result) #  [0]*width
+            else:
+                # 2D
+                ax1.scatter([dateresults[0]], min(ridf_vals), color=cmap[season], label=season)
+        
+    # Adding navy blue line connect minima for each image idf
     if rotate_axis == False:
+        #             x          y      z
         ax1.plot([0]*len(mins), dates, mins, color = 'navy')
     if rotate_axis:
         ax1.plot(dates, mins, color = 'navy')
-        addition = 'rotate'+'e'+str(elv)+'azim'+str(azm)
-    else:
-        addition = '3d'
+
+        #addition = 'rotate'+'e'+str(elv)+'azim'+str(azm)
+    #else:
+    #    addition = '3d'
     #plt.savefig(save_loc+f"rIDF_{locname}_{addition}_forMulti.jpg", dpi=500, pad_inches=0)
     #plt.show()
 #return fig
