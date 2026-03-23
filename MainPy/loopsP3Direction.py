@@ -22,9 +22,9 @@ import torch.nn as nn
 from torch.nn import functional
 
 
-from tqdm import tqdm
+#from tqdm import tqdm
 
-import wandb
+#import wandb
 
 import sys
 sys.path.append('../.')

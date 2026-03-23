@@ -19,7 +19,7 @@ from torch.nn import functional
 #from torchsummary import summary
 #import torchvision.transforms as transforms
 
-from tqdm import tqdm
+#from tqdm import tqdm
 from IPython.display import clear_output
 import torch.optim as optim
 import torch.optim.lr_scheduler as lr_scheduler

@@ -84,7 +84,7 @@ def Unwrap(imgIn): #Amani unwrap fn
         return output
 
 
-    img=cv2.resize(imgIn,None,fx=0.1,fy=0.1,interpolation=cv2.INTER_LINEAR)
+    img=cv2.resize(imgIn,None,fx=1,fy=1,interpolation=cv2.INTER_LINEAR)
 
     if img.shape[1] != img.shape[0]:
         cropBlock=int((int(img.shape[1])-int(img.shape[0]))/2)

@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 from architectures import PrintLayer#, Flattern
 from architectures import sevennet, eightnnet, sixnet, smallnet1, smallnet2, smallnet3
-from torchvision.models import vgg16
+#from torchvision.models import vgg16
 import torch.nn.functional as F
 import pickle
 

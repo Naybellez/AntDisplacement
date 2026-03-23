@@ -18,30 +18,45 @@ from PIL import Image, ImageChops
 
 import pickle
 
-def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, retry=False):
+def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, hasData=False):
+
+    # have specific folder for these specific sets of data
+    # count files in folder  --- num
+    # if data, file =  save_path+"rIDF_Seasons" + num -1 + ".pkl"
+    # otherwise, file = above plus 1
     file = save_path+"rIDF_Seasons.pkl"
-    if retry == True:        
+    if hasData == True:        
+        print('TRUE')
         if os.path.exists(save_path):
             with open(file, "rb") as f:
                 loc_roll_diffs, loc_names = pickle.load(f)
+                print(len(loc_names))#, loc_names[0])
+                #print("IDF handler. loc_names", loc_names)
+    
     
     else:
         images_by_loc = sort_imagesby_loc(image_path)
+        #print(len(images_by_loc), images_by_loc[:][0])
         loc_names = [i[0] for i in images_by_loc]
         sorted_by_datetime = sort_by_datetime(images_by_loc)
         loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path) #
         # time is in loc_roll_diffs[:][2][2]
-        
+        #print("IDF handler. loc_names", loc_names)
+        if not os.path.exists(save_path):
+            os.makedir(save_path)
         with open(file, "wb") as f:
             pickle.dump([loc_roll_diffs, loc_names], f)
 
-
+    #print("IDF handler. loc_names", loc_names)
+    #print(len(loc_roll_diffs))
     # [location[0], startdate, example_outs]
     multiplot(loc_roll_diffs,loc_names=loc_names, seasons=seasons, entries= entries)
+
 
 def IDF_Blankhandler(image_path, seasons=True, entries=11):
     images_by_loc = sort_imagesby_loc(image_path)
     loc_names = [i[0] for i in images_by_loc]
+    #print("IDF blank handler. loc_names", loc_names)
 
     Blankmultiplot(loc_names,loc_names=loc_names, seasons=seasons, entries= entries)
 
@@ -71,18 +86,18 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
     
     """
     colvar1 = 0
-    colvar2 = 2#3
-    
+    colvar2 = 3#3
+    print(f"len chosen figs {len(chosen_figs)}")
     for location in range(len(chosen_figs)):
         row = location
         if row > rownum-1:
             row -= rownum
-            colvar1 = 1#3
-            colvar2 = 4#6
+            colvar1 = 3 #1
+            colvar2 = 6 #4
         for col in range(colvar1, colvar2):
             if col == 0 and row == 5:
                 plt.imshow(blank)
-                plt.show()
+                #plt.show()
             if col == 0 or col == 2: #1 4
                 continue
             elif col == 1 or col == 3: # 2 5
@@ -94,8 +109,10 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
     for row in range(rownum):
         #if row == 5 and 
         loc_left = loc_names[row]
-        print("Blank Multiplot. row in range row labels. loc left", loc_left)
+        print(f"location name {loc_left}")
+        #print("Blank Multiplot. row in range row labels. loc left", loc_left)
         if loc_left.upper() =='l6'.upper():
+            print(f"loc 6 has been activated!")
             continue
         else:
             axarr[row, 0].text2D(0.0001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
@@ -162,7 +179,7 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
                 axarr[i, j].set_position([pos.x0, pos.y0, pos.width, pos.height])#+0.02
 
 
-    print('len chosen figs',len(chosen_figs))
+    #print('len chosen figs',len(chosen_figs))
     #                          x           y
     fig.lines.append(Line2D([0.49, 0.49], [0.15, 0.85], # Line to visually split multiplot into 2
                     transform=fig.transFigure,
@@ -171,8 +188,11 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
 
     colvar1 = 0
     colvar2 = 2#3
-    
-    for location in range(len(chosen_figs)):
+    locationNames = []
+    for location in range(len(chosen_figs)): 
+        print(f"location: {chosen_figs[location][0]}")
+        locationNames.append(chosen_figs[location][0])
+        #print(f"loc 2 {chosen_figs[location][2]}")
         row = location
         if row > rownum-1:
             row -= rownum
@@ -192,8 +212,10 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
 
     
     for row in range(rownum):
-        loc_left = loc_names[row]
-        loc_right = loc_names[row + wrap_num]
+        print(f"loc names {locationNames}")
+
+        loc_left = locationNames[row]
+        loc_right = locationNames[row + wrap_num]
 
         """if rotate_axis == False:
         axarr[row, 0].text2D(0.001, 0.5, s=loc_left.upper(), transform=axarr[row, 0].transAxes,
@@ -252,7 +274,7 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
         plt.savefig(f"Multi_rIDF_SEASONS_{condition}.png", dpi=500, bbox_inches="tight")
     else:
         plt.savefig(f"Multi_rIDF_DAYTME_{condition}.png", dpi=500, bbox_inches="tight")
-    plt.show()
+    #plt.show()
 
 def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, azm=0, count_cent=1, locname ="", save_loc = '/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/rIDF/Multi/Unwrapped/', start_date="", seasons=True):
     #fig= plt.figure(figsize=(10, 8), constrained_layout=True)
@@ -263,12 +285,12 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
     rolls = np.arange(-226, 226, 1)
     
     
-    if rotate_axis == False:
+    if rotate_axis == False: # 3D
         ax1.set_xlabel('Rotation', fontweight='bold')
         ax1.set_zlabel('r IDF', fontweight='bold', rotation='vertical')
         ax1.set_ylabel('Time (days)', fontweight='bold')
         
-    else:
+    else: # 2D
         ax1.set_xlabel('Time (days)', fontweight='bold')
         #ax1.set_xticks([])
         ax1.set_ylabel('min r IDF', fontweight='bold', rotation='vertical')
@@ -277,15 +299,18 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
     
     # side wise, print every x 10
     
-    width = 452
+    #width = 452
     mins = []
     dates = []
-    times = []
+    #times = []
     count = 0
     
     ## [location[0], startdate, example_outs]
     for idx, dateresults in enumerate(example_outs):
         #print(dateresults)
+
+        #print("len example outs: ",len(example_outs))
+        #print("len dateresults: ",len(dateresults))
         #print('date results [0]',dateresults[0])
         #print('date results [1]',dateresults[1])
         dates.append(dateresults[0])
@@ -312,11 +337,12 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
         #print("")
         #print(f"dateresults[0]]*len(ridf_vals) {dateresults[0]*len(ridf_vals)}")
         mins.append(min(ridf_vals))
+        #print(f"min ridf vals {min(ridf_vals)}")
         if seasons:
             if count%count_cent == 0 :
                 season = get_equinox(start_date + timedelta(days = dateresults[0]))
                 if rotate_axis == False:
-                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map[season], label=season) # , norm(result) #  [0]*width
+                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map[season], label=season, alpha=0.1) # , norm(result) #  [0]*width
                 else:
                     #ax1.plot([dateresults[0]], min(ridf_vals), color=c_map[season], label=season) # 2D # *len(ridf_vals)
                     ax1.scatter([dateresults[0]], min(ridf_vals), color=c_map[season], label=season)
@@ -324,7 +350,7 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
             if count%count_cent == 0 :
                 MoA = get_MA(dateresults[2])
                 if rotate_axis == False:
-                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map2[MoA], label=MoA)
+                    ax1.plot(rolls, [dateresults[0]]*len(ridf_vals), ridf_vals, color=c_map2[MoA], label=MoA,  alpha=0.1)
                 else:#                x            y           
                     #ax1.plot([dateresults[0]], min(ridf_vals), color=c_map2[MoA], label=MoA) # 2D # *len(ridf_vals)
                     ax1.scatter([dateresults[0]], min(ridf_vals), color=c_map2[MoA], label=MoA)
@@ -470,7 +496,7 @@ def get_roll_diffs(sorted_by_datetime, image_path):
     # handles getting the pixel differences per 1 degree roll
         roll_differences = []
         for location in sorted_by_datetime:
-            print('loc[0]',location[0])
+            #print('location:',location[0][0])
             if len(location[1]) <=0:
                 continue
             example_outs, _, startdate = get_rollDifferences(location[1], type='rIDF', image_path = image_path)
@@ -483,52 +509,54 @@ def get_rollDifferences(SortedLocation, type, image_path):
     # image B is image A with yaw axis roll applied
     # output is a list where each element is a nested list of location name and all rotational difference information
     # the rotational difference information is another nested list of the axis roll applied and the summated pixel differce for that roll value
-    #print(f"sortedlocation {SortedLocation}")
-    print("SortedLocation[0][4:7]",SortedLocation[0][4:7])
-    diff_list = []
-    
+
+    # array of yaw rotations to loop through. image width is 452, 452/2 = 226. -226 max left, +226 max right
     rolls = np.arange(-226, 226, 1)
+    # list to hold the Name (from file name), rotation results (calculated below), image capture time (from file name)
     example_outs = []
+    # reading in the first image of the sorted by location images
     img = cv2.imread(image_path + SortedLocation[0])
+    # number of seconds in a day, this is to know how long had passed between the first image (reference image) capture and the comparison image
     secondsperday = 86400
- 
+    # extract the date from the file name
     start_date = SortedLocation[0][8:19].split('_')
-    
     print(f"The first picture was taken at {start_date}")
+    # add time to the data varible 
     start_date = start_date[0]+ start_date[1]
     start_date = datetime.strptime(start_date, '%d%m%y%H%M')
-    print(start_date)
-    #time_taken = start_date[7:]
-    #print(time_taken)
-    
+
+    # reference image to PIL format for later calcuations 
     img1 = Image.fromarray(img)
     
     years = []
     times_taken = []
-    for image in SortedLocation:
+    for image in SortedLocation[1:]:
         name = (image[8:19]).split('_') 
-        loc = image[4:7]
-        time = name[1]
-        save_path = find_savepath(loc, type)
-        date = datetime.strptime(name[0], '%d%m%y')
+        loc = image[4:7] # location from file name
+        time = name[1] # get time element
+        save_path = find_savepath(loc, type) # chooses correct subfolder based on location
+        if not os.path.exists(save_path):
+                os.makedirs(save_path)
+        date = datetime.strptime(name[0], '%d%m%y') # date into date format
         
         times_taken.append(time)
         years.append(date)
-        
+        # calc time difference
         name = (datetime.strptime(name[0] + name[1], '%d%m%y%H%M') - start_date).total_seconds() / secondsperday
-        rotations = []
+        rotations = [] # holds IDF results for each rotation
         
         img = cv2.imread(image_path + image)
         img2 = Image.fromarray(img)
     
         # yaw rotate img 2
         for roll in rolls:
-            rolled_img2 = np.roll(img2, roll, axis=1)
+            rolled_img2 = np.roll(img2, roll, axis=1) #yaw rotates image roll amount (1 pixel column)
             rolled_img2 = Image.fromarray(rolled_img2)
-            diff = ImageChops.difference(img1, rolled_img2)
+            diff = ImageChops.difference(img1, rolled_img2) # calculate the pixel differences
+            
             diff.save(save_path+f"_{name}_{roll}_{image}") 
             
-            diff_sum = np.array(diff).sum()
+            diff_sum = np.array(diff).sum() # summated difference for this yaw roll
 
             rotations.append([roll, diff_sum])
         example_outs.append([name, rotations, time])
@@ -536,7 +564,7 @@ def get_rollDifferences(SortedLocation, type, image_path):
     example_outs_results =[]
 
     for i in example_outs[1][1]:
-        example_outs_results.append(i[1])
+        example_outs_results.append(i[1]) # location name
     return example_outs, example_outs_results, start_date
 
 

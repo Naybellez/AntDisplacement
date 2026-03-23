@@ -17,7 +17,7 @@ from torch.nn import functional
 #from torchsummary import summary
 #import torchvision.transforms as transforms
 
-from tqdm import tqdm
+#from tqdm import tqdm
 
 import sys
 sys.path.append('../.')

@@ -19,7 +19,15 @@ def rel2Nest(polar_pos, offset=180):
         polar_pos_rel2Nest = (-offset) - polar_pos
     return polar_pos_rel2Nest
 
-
+def get_angle(posR, posT):
+    #print("get angle")
+    #print(posR)
+    #print(posT)
+    # returns angle
+    xr, yr = posR
+    xt, yt = posT
+    return np.arctan((yt-yr)/(xt-xr))
+    
 
 def create_polar_plot(df_coordinates, max_len, title:str, pindex='frame', save =False, xname='x', yname='y', bkgrnd=None, step =10, foodcentered =False):
     from explorationplots import seyiheading_from_d
