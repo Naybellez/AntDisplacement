@@ -310,7 +310,7 @@ def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -
     fig.legend(handles=legend_elements,bbox_to_anchor=legendpos, # (x, y, width, height)
            frameon=True, fontsize=10, labelspacing=1, borderpad=0.001)#loc='upper left',
     #savename 
-    fig.savefig(savename+".jpg", format='jpg', bbox_inches="tight", dpi=500) # bbox_extra_artists=[suptitle],
+    fig.savefig(savename+".png", format='png', bbox_inches="tight", dpi=500) # bbox_extra_artists=[suptitle],
 
     plt.show()
     return headings_dict

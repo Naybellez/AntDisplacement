@@ -102,7 +102,7 @@ def randomly_chosen_Inliers(listLength, outliers):
     import random
     ns = []
     i=0
-    while i <= 5:
+    while i <= 6:
         n = random.randint(0, listLength)
         #print(f" {n}  /   {listLength}")
         if n not in outliers and n not in ns and n!=0:

@@ -566,7 +566,7 @@ def new_circR(alpha, w=None, d=0, dim=0):
 
     # if bin spacing - apply coorection factor to correct for bias in estimation of r
     if d != 0:
-        c = d/2/sin(d/2)
+        c = d/2/np.sin(d/2)
         r = c*r
 
     return r

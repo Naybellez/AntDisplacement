@@ -300,3 +300,6 @@ def threeD_imageDiffPlot_forMulti(example_outs, rotate_axis=False, elv=0, azm=0,
         addition = '3d'
     plt.savefig(save_loc+f"rIDF_{locname}_{addition}_forMulti.jpg", dpi=500, bbox_inches='tight',pad_inches=0)
     plt.show()
+
+
+    

@@ -10,7 +10,7 @@ from AntTrackFacet2_funcs import multiTrackplot3
 
 
 
-anttracks = pd.read_csv("AntTrack/csv/RealAnts_ALL_TRIM.csv", dtype = {"ID":"string", "Sector":"string"})#, "Direction":float})
+anttracks = pd.read_csv("csv/RealAnts_ALL_TRIM.csv", dtype = {"ID":"string", "Sector":"string"})#, "Direction":float})
 anttracks = anttracks.iloc[1:]
 
 
@@ -38,7 +38,8 @@ condistions_distant = ['Unfamiliar ZV', 'Unfamiliar ZV 2', 'Unfamiliar ZV 3', 'U
 
 print('ABOUT TO PLOT')
 # nestnum='both' nestnum='NewNest',  TESTINGLEGEND "conditionsOR1_270226"  "conditionsDistant_270226" conditionsShared_270226
-finalHeadings = multiTrackplot3(anttracks, Conditions_shared,nestnum='both', savename = "TESTINGLEGEND", w_space=-0.45, h_space=0.2, legendpos=(0.35, 0.47, 0.5, 0.5))#, row_label_rotation=0, startpo2_B=0.91, startpo2_A=0.77) # OR1: 0.35, 0.47, 0.5, 0.5 ; Shared: 0.35, 0.49, 0.5, 0.5/ 0.33, 0.47, 0.5, 0.5  ;
+finalHeadings = multiTrackplot3(anttracks, Conditions_shared,nestnum='both', savename = "TESTINGLEGEND", w_space=-0.45, h_space=0.2, legendpos=(0.35, 0.47, 0.5, 0.5))
+#, row_label_rotation=0, startpo2_B=0.91, startpo2_A=0.77) # OR1: 0.35, 0.47, 0.5, 0.5 ; Shared: 0.35, 0.49, 0.5, 0.5/ 0.33, 0.47, 0.5, 0.5  ;
 
 #Save the final headings dictionary in a pickle for analysis in another file
 #import pickle

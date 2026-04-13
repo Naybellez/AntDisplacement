@@ -1,4 +1,6 @@
 import Checking_sorteddata_findPatterns as Sorted
+from PIL import Image, ImageChops
+import numpy as np
 
 # Location 1
 """fig = plt.figure(figsize=(8,6))
@@ -36,17 +38,43 @@ def get_sorted(loctionNumber):
     else:
         print("get_sorted: UNRECOGNISED VALUE INPUTTED")
 
+def ImageChannelSum(image, ax):
+        import matplotlib.pyplot as plt
+        width, height, channels = image.shape
+
+        r=0
+        g=0
+        b=0
+        for w in range(width):
+            for h in range(height):
+                _r = int(image[w,h,0])
+                _g = int(image[w,h,1])
+                _b = int(image[w,h,2])
+                r += _r
+                b += _b
+                g += _g
+        r = r/(width*height)
+        g = g/(width*height)
+        b = b/(width*height)
+        #print(r)
+        #print(g)
+        #print(b)
+        ax.bar(['r', 'g', 'b'],[r, g, b])
+        #plt.show()
 
 def plot_ImageDiff(location:int):
     import matplotlib.pyplot as plt
     from matplotlib.gridspec import GridSpec
     from PIL import Image
     import cv2
+
+    title_y = 1.1
     
     sortedLoc, referenceImage, outlier_indexes, inlier_indexes = get_sorted(location)
     k = len(outlier_indexes)+1
-    fig = plt.figure(figsize=(8, k+3)) # w, h
-    gs = GridSpec(k+2,4, figure=fig, height_ratios=[1]+[1]*(k-1)+[0.5, 0.5])
+    columns = 4 # 8 if including channel bar graph
+    fig = plt.figure(figsize=(columns, k+2)) # w, h
+    gs = GridSpec(k+2,4, figure=fig, height_ratios=[1]+[1]*(k-1)+[0.5, 0.5], hspace=0.000001, wspace=0.1) #
     # 22
     ax = fig.add_subplot(gs[0,:])
     ax.imshow(Image.open(Sorted.dataPath+referenceImage))
@@ -54,74 +82,129 @@ def plot_ImageDiff(location:int):
     ax.get_yaxis().set_visible(False)
     ax.patch.set_linewidth(4)
     ax.patch.set_edgecolor('#0A5AFA')
-    ax.set_title("Reference Image", fontsize=8, c="#0A5AFA")
+    ax.set_title("Reference Image", fontsize=8, c="#0A5AFA", y=1)
 
     for idx, i in enumerate(outlier_indexes):
-        #print(i)
-        ax1 = fig.add_subplot(gs[idx+1,:2])#(k, 2, idx+1)
-        ax2 = fig.add_subplot(gs[idx+1,2:])#(k, 2, idx+2)
-        ax3 = fig.add_subplot(gs[-1, 0])
-        ax4 = fig.add_subplot(gs[-1, 1])
-        ax5 = fig.add_subplot(gs[-1, 2])
-        ax6 = fig.add_subplot(gs[-1, -1])
-        ax1.imshow(Image.open(Sorted.dataPath+sortedLoc[1][i]))
-        ax2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
-        
-        #ax2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB) - cv2.imread(Sorted.dataPath+sortedLoc[1][i]))
-        ax1.get_xaxis().set_visible(False)
-        ax1.get_yaxis().set_visible(False)
-        ax2.get_xaxis().set_visible(False)
-        ax2.get_yaxis().set_visible(False)
+        print("i",i)
+        print(len(sortedLoc[1]))
+        # 10 cols from 5
+        axa1 = fig.add_subplot(gs[idx+1,:2])#(k, 2, idx+1)
+        axa2 = fig.add_subplot(gs[idx+1,2:4])#(k, 2, idx+2)
+        #axa3 = fig.add_subplot(gs[idx+1, -1])
 
+        axb1 = fig.add_subplot(gs[-2, 0])
+        axb2 = fig.add_subplot(gs[-2, 1])
+        axb3 = fig.add_subplot(gs[-2, 2])
+        axb4 = fig.add_subplot(gs[-2, 3])
+
+        
+        axc1 = fig.add_subplot(gs[-1, 0])
+        axc2 = fig.add_subplot(gs[-1, 1])
+        axc3 = fig.add_subplot(gs[-1, 2])
+        axc4 = fig.add_subplot(gs[-1, 3])
+        #axc1 = fig.add_subplot(gs[-1, 0])
+        #axc1U = fig.add_subplot(gs[-1, 1])
+        #axc2 = fig.add_subplot(gs[-1, 2])
+        #axc2U = fig.add_subplot(gs[-1, 3])
+        #axc3 = fig.add_subplot(gs[-1, 4])
+        #axc3U = fig.add_subplot(gs[-1, 5])
+        #axc4 = fig.add_subplot(gs[-1, 6])
+        #axc4U = fig.add_subplot(gs[-1, 7])
+
+        axa1.imshow(Image.open(Sorted.dataPath+sortedLoc[1][i+1]))
+        axa2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i+1]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
+        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i+1]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB), axa3)
+        
+        diff = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][i+1]), Image.open(Sorted.dataPath+referenceImage))
+        #axa3.set_title(np.array(diff).sum())
+
+        #ax2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB) - cv2.imread(Sorted.dataPath+sortedLoc[1][i]))
+        axa1.get_xaxis().set_visible(False)
+        axa1.get_yaxis().set_visible(False)
+        axa2.get_xaxis().set_visible(False)
+        axa2.get_yaxis().set_visible(False)
 
         if idx ==0: 
-            ax1.set_title("Comparison Image", ha='center', va='top', fontsize=8, y=1.07, c = "#FA0A5A")
-            ax2.set_title("Comparison Minus Reference", ha='center', va='top', fontsize=8, y=1.07, c="#60099A")
-        ax1.patch.set_linewidth(4)
-        ax1.patch.set_edgecolor('#FA0A5A')
-        ax2.patch.set_linewidth(4)
-        ax2.patch.set_edgecolor('#60099A')
+            axa1.set_title("Comparison Image", ha='center', va='top', fontsize=8, c = "#FA0A5A", y=title_y)
+            axa2.set_title("Comparison Minus Reference", ha='center', va='top', fontsize=8, c="#60099A", y= title_y)
+        axa1.patch.set_linewidth(4)
+        axa1.patch.set_edgecolor('#FA0A5A')
+        axa2.patch.set_linewidth(4)
+        axa2.patch.set_edgecolor('#60099A')
 
         # inlier images
         #for kdx, k in enumerate(inlier_indexes):
-        ax3.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[0]]))
-        ax4.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[2]]))
-        ax5.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[4]]))
-        ax6.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[-1]]))
+        axb1.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[0]]))
+        axb2.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[2]]))
+        axb3.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[4]]))
+        axb4.imshow(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[-1]]))
+        # axa2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
+        axc1.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[0]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
+        axc2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[2]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
+        axc3.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[4]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
+        axc4.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[-1]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
 
-        ax3.get_xaxis().set_visible(False)
-        ax3.get_yaxis().set_visible(False)
-        ax3.patch.set_linewidth(4)
-        ax3.patch.set_edgecolor('#E0BD24')
-        ax4.get_xaxis().set_visible(False)
-        ax4.get_yaxis().set_visible(False)
-        ax4.patch.set_linewidth(4)
-        ax4.patch.set_edgecolor('#E0BD24')
-        ax5.get_xaxis().set_visible(False)
-        ax5.get_yaxis().set_visible(False)
-        ax5.patch.set_linewidth(4)
-        ax5.patch.set_edgecolor('#E0BD24')
-        ax6.get_xaxis().set_visible(False)
-        ax6.get_yaxis().set_visible(False)
-        ax6.patch.set_linewidth(4)
-        ax6.patch.set_edgecolor('#E0BD24')
-    fig.suptitle(f"Location {location}", y=0.95)
-    fig.text(0.45, 0.26, "Non outliers", ha='center', va='top', fontsize=8,c="#E0BD24", weight='bold')
+        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[0]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB),axc1U)
+        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[2]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB), axc2U)
+        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[4]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB), axc3U)
+        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][inlier_indexes[-1]]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB), axc4U)
+
+        #diffc1U = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[0]]), Image.open(Sorted.dataPath+referenceImage))
+        #axc1U.set_title(np.array(diffc1U).sum())
+
+        #diffc2U = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[2]]), Image.open(Sorted.dataPath+referenceImage))
+        #axc2U.set_title(np.array(diffc2U).sum())
+        #diffc3U = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[4]]), Image.open(Sorted.dataPath+referenceImage))
+        #axc3U.set_title(np.array(diffc3U).sum())
+        #diffc4U = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][inlier_indexes[-1]]), Image.open(Sorted.dataPath+referenceImage))
+        #axc4U.set_title(np.array(diffc4U).sum())
+
+
+        axb1.get_xaxis().set_visible(False)
+        axb1.get_yaxis().set_visible(False)
+        axb1.patch.set_linewidth(4)
+        axb1.patch.set_edgecolor('#E0BD24')
+        axb2.get_xaxis().set_visible(False)
+        axb2.get_yaxis().set_visible(False)
+        axb2.patch.set_linewidth(4)
+        axb2.patch.set_edgecolor('#E0BD24')
+        axb3.get_xaxis().set_visible(False)
+        axb3.get_yaxis().set_visible(False)
+        axb3.patch.set_linewidth(4)
+        axb3.patch.set_edgecolor('#E0BD24')
+        axb4.get_xaxis().set_visible(False)
+        axb4.get_yaxis().set_visible(False)
+        axb4.patch.set_linewidth(4)
+        axb4.patch.set_edgecolor('#E0BD24')
+
+        axc1.get_xaxis().set_visible(False)
+        axc1.get_yaxis().set_visible(False)
+        axc1.patch.set_linewidth(4)
+        axc1.patch.set_edgecolor('#E0BD24')
+        axc2.get_xaxis().set_visible(False)
+        axc2.get_yaxis().set_visible(False)
+        axc2.patch.set_linewidth(4)
+        axc2.patch.set_edgecolor('#E0BD24')
+        axc3.get_xaxis().set_visible(False)
+        axc3.get_yaxis().set_visible(False)
+        axc3.patch.set_linewidth(4)
+        axc3.patch.set_edgecolor('#E0BD24')
+        axc4.get_xaxis().set_visible(False)
+        axc4.get_yaxis().set_visible(False)
+        axc4.patch.set_linewidth(4)
+        axc4.patch.set_edgecolor('#E0BD24')
+
+    fig.suptitle(f"Location {location}", y=0.97)
+    inlierY = axc3.get_ylim()[1]
+    print(inlierY)
+    #fig.text(0.45, abs(inlierY), "Non outliers", ha='center', va='top', fontsize=8,c="#E0BD24", weight='bold') # 0.26
+    axb2.set_title("Non outliers", ha='center', va='top', fontsize=8,c="#E0BD24", weight='bold', y=1.2)
     #fig.text(0.7, 0.59, "Comparison \n Minus \n Reference", ha='center', va='top', fontsize=8)
-    fig.subplots_adjust(wspace=0.00001)
+    #fig.subplots_adjust(wspace=0.00001)
     plt.savefig("C:/Users/frogl/Downloads/CurrentMinusREF"+str(location)+"_1-6e7_"+".png", bbox_inches='tight', dpi=500)
     plt.show()
 
-plot_ImageDiff(1)# location:int,  dataPath:str, referenceImage)
-#plot_ImageDiff(2)
-plot_ImageDiff(3)
-#plot_ImageDiff(4)
-#plot_ImageDiff(5)
-plot_ImageDiff(7)
-#plot_ImageDiff(8)
-#plot_ImageDiff(9)
-plot_ImageDiff(10)
-plot_ImageDiff(11)
+
 """imagediff = cv2.imread(dataPath+SortedLoc2[1][14]) - cv2.imread(dataPath+loc2_refImage)
 plt.imshow(imagediff)
 plt.show()
