@@ -118,7 +118,7 @@ else:
 # Save Dataframes as csvs   # Save Dataframes as csvs   # Save Dataframes as csvs   # Save Dataframes as csvs   
 
 # Save the Trimmed data
-allTrimdata.to_csv("csv/RealAnts_ALL_TRIM_slimmed_16426.csv")
+allTrimdata.to_csv("csv/RealAnts_ALL_TRIM_slimmed_22426.csv")
 
 # Save the Trimmed No Gap data
-allTrimNGdata.to_csv("csv/RealAnts_ALL_TRIMNG_slimmed_16426.csv")
+allTrimNGdata.to_csv("csv/RealAnts_ALL_TRIMNG_slimmed_22426.csv")

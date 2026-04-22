@@ -56,68 +56,14 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         fp_x = np.array(usedf['x'])
         fp_y = np.array(usedf['y'])
 
-        ############################################################################# Create the shared Stats
-
-        # difference in frame values - shows if there are missing frames in the tracking
-        
-        #usedf['DI'] =  usedf['frame'].diff(periods = 1) # -1 compare to next row; 1 compare to previous row
-        
-        #dx = np.diff(usedf['x'])
-        
-        #dy = np.diff(usedf['y'])
-        
         
         fp_theta, fp_rad = cart2pola(fp_x, fp_y) # x & y in polar coords
-        
-        #fpdx_theta, fpdy_rad = cart2pola(dx, dy) # difference in x & y in polar coords -> gives heading and distance travelled
-        
+                
         usedf['rad'] =  fp_rad
-        
-        #usedf['theta'] = fp_theta
-        #dTheta = np.diff(fp_theta)
-        
-        #dTheta = np.insert(fpdx_theta, 0, 0)
-
-        #usedf['dTheta'] = dTheta #dTheta
-        #usedf['thetaR2N'] =  [rel2Nest(np.rad2deg(theta)) for theta in fp_theta]
-
-        
-        #usedf['deltaDist'] = np.sqrt(usedf.loc[:,'x'].diff()**2 + usedf.loc[:,'y'].diff()**2)#np.round(,3)
-        #ddx = np.insert(dx, 0, 0)
-        #ddy = np.insert(dy, 0, 0)
-        #_, usedf['deltaDist'] = cart2pola(ddx, ddy)
-        #usedf['distPerFrame_pola'] = cart2pola(np.array(usedf['deltaDist']))
-        
-        #usedf['accumDist'] = usedf['deltaDist'].cumsum()
-        
-        #usedf['speed'] = (usedf['deltaDist'] / (SecPerFrame * usedf['DI'])) / mm2cm
-        #usedf['accumSpeed'] = usedf['speed'].cumsum() #*#
-        
-        #usedf['time'] = usedf['frame'] * SecPerFrame
-        
-        #time = np.array(usedf['frame'])[-1] * SecPerFrame # len(usedf) #usedf['time']
-        
-        #speeds = np.nan_to_num(np.array(usedf['speed']))#[~np.isnan(usedf['speed'])]
-        
-        #usedf['meanSpeed'] = np.mean(speeds[1:])#[-1] / len(usedf)#np.array(usedf['frame'])[-1] #len(usedf)
-
-
-        ### V2 
-
-        #usedf['dx_'] = abs(usedf['x'].diff(periods = 1))
-        #usedf['dy_'] = abs(usedf['y'].diff(periods = 1))
-        #usedf['dt_'] = usedf['frame'].diff(periods = 1)
-
-        #[~np.isnan(usedf['speed_'])])
-
         
         
         ###################################################################################### dfs
         # FP rm gaps
-        
-        #fpf1 = usedf[abs(usedf['DI']) == 1]
-
-        #fpf1['meanSpeed'] = np.mean(np.array(fpf1['speed'])[~np.isnan(fpf1['speed'])])
         
         # Trimmed paths 3cm -> 29 cm
         firstPoint, lastPoint = trimPath(fp_rad, 290, 30)
@@ -131,16 +77,9 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         Thetas, _ = cart2pola(trimdf['x'], trimdf['y'])
         trimdf['theta'] = Thetas
         trimdf['thetaR2N'] =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]
-        
+        trim_thetaR2N =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]
+        trim_finalpointRel2Nest = trim_thetaR2N[-1]
 
-        #if len(trimdf) <=1:               # if there is little to no data for this ant between 3cm and 29 cm, drop and move on
-        #    print(id)
-        #    continue
-        #elif len(usedf) <= 1:
-        #    print(id)
-        #    continue
-        
-        #speeds = np.array(trimdf['speed'])[~np.isnan(trimdf['speed'])]
         trimdf['dx'] = trimdf['x'].diff(periods=1)
         trimdf['dy'] = trimdf['y'].diff(periods=1)
         trimdx = np.array(trimdf['dx'])
@@ -148,89 +87,51 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         trimdy = np.array(trimdf['dy'])
         trimdy = trimdy[~np.isnan(trimdy)]
         
-        #_, trimdf['DistPerFrame'] = cart2pola(np.array(trimdf['dx']), np.array(trimdf['dy'])) # trimdf['theta'], 
-        #trimdf['speed'] = (trimdf['DistPerFrame'] / SecPerFrame) / mm2cm #trimdf['deltaDist'][1:] / SecPerFrame np.nan_to_num()
-        #speeds = np.nan_to_num(np.array(trimdf['speed']))
-        #speeds = np.array(trimdf['speed'])
-        #speeds = np.nan_to_num(speeds)
-        #trimdf['meanSpeed'] = np.mean(speeds)
+        # change in ant position
         trimdf['deltaDist'] = np.sqrt(trimdf.loc[:,'x'].diff()**2 + trimdf.loc[:,'y'].diff()**2)
         trimdf['deltaDist'] = np.nan_to_num(np.array(trimdf['deltaDist']))
-        #usedf['speed'] = (usedf['deltaDist'] / (SecPerFrame * usedf['DI'])) / mm2cm
-        
+        trimdf['accumDist'] = trimdf['deltaDist'].cumsum()
         
         trimdf['speed'] = (trimdf['deltaDist'][1:] / (SecPerFrame * trimdf['DI'])) / mm2cm
-        #trimdf['meanSpeed'] = np.mean(np.array(trimdf['speed'])) # [1:]  #np.mean(trimdf['speed'])   np.array(trimdf['speed'])[1:].tolist()
+
         speeds = np.array(trimdf['speed'])
         speeds = speeds[~np.isnan(speeds)] 
-        trimdf['meanSpeed'] = np.mean(speeds) ## remake dtheta
+        trimdf['meanSpeed'] = np.mean(speeds) 
         
-        #dTheta , _ = cart2pola(trimdx, trimdy)
         trimdf['dTheta'], _ = cart2pola(trimdf['dx'], trimdf['dy'])
-        #print(dTheta)
-        
-        #print(f"{condition} trimf1 dtheta 0 : ",trimF1dTheta[0])
-        #print( np.isnan(trimF1dTheta[0]))
-        
-        """if np.isnan(): #pd.isna()
-            trimdf['dTheta'], _ = cart2pola(trimdx, trimdy)
-            #trimf1['trimNG_circR'] = new_circR(np.array(trimF1dTheta))#trimf1['dTheta'])) #[1:] # 
-        else:
-            trimdf['dTheta'], _ = cart2pola(trimdx, trimdy)"""
-        
-        
-            #trimf1['trimNG_circR'] = new_circR(np.array(trimF1dTheta))
-        #dTheta = np.nan_to_num(dTheta)
-        #trimdf['dTheta'] = dTheta
-        #print(f"{id} dtheta   {dtheta}")
-        #trimdtheta_needstart0 =  np.insert(dtheta, 0, 0)
-        #print(f"{id}  dtheta with 0 {trimdtheta_needstart0}")
-        #trimdf['dTheta'] = trimdtheta_needstart0
-        
-        #trimdf['dtheta']  = np.nan_to_num(trimdf['dtheta']) #np.insert(theta_trim, 0, 0)
-        #trimdf['dtheta'] = trimDTheta
-        # replace the accumdist 
-        trimdf['accumDist'] = trimdf['deltaDist'][1:].cumsum() #trimdf['deltaDist'][1:].cumsum()#.replace()DistPerFrame
-        
 
-        # Trimemd rm gaps
+        ### Trimemd rm gaps ###
         trimdf['DI'] =  np.nan_to_num(np.array(trimdf['DI']))
         trimf1 = trimdf[abs(trimdf['DI']) == 1]
-        #print(f"{id}   dtheta in f1   {np.array(trimf1['dTheta'])}")
-        trimF1dTheta = np.array(trimf1['dTheta'])
+        trimf1_theta = trimf1['theta']
 
-        
-        #trimF1dTheta = trimF1dTheta[~np.isnan(trimF1dTheta)]
-        #print(f"{id} fp # frames  {len(usedf)}")
-        #print(f"{id} trim # frames  {len(trimdf)}")
-        #print(f"{id} trimf1 # frames  {len(trimf1)}")
+        trimf1['dx'] = trimf1['x'].diff(periods=1)
+        trimf1['dy'] = trimf1['y'].diff(periods=1)
+        trimdx = np.array(trimf1['dx'])
+        trimdx = trimdx[~np.isnan(trimdx)]
+        trimdy = np.array(trimf1['dy'])
+        trimdy = trimdy[~np.isnan(trimdy)]
 
-        #trimf1['dx'] = trimf1['x'].diff(periods=1)
-        #trimf1['dy'] = trimf1['y'].diff(periods=1) 
+        dx_theta, fpdy_rad = cart2pola(trimdx, trimdy) # difference in x & y in polar coords -> gives heading and distance travelled
+
+        dTheta = np.diff(trimf1_theta)
+        dTheta = np.insert(dx_theta, 0, 0)
+
+        dTheta = np.array(dTheta)
+        dTheta = dTheta[~np.isnan(dTheta)]
+        trimNG_circR = new_circR(dTheta)#(dx_theta) #(dx_theta) ## dTheta)
         
-        #_, trimf1['deltaDist'] = cart2pola(trimf1['dx'], trimf1['dy'])
-        #trimf1['speed_'] = trimf1['dDeltaDist_'] / trimf1['dt_']
-        #trimf1['speed'] =  (trimf1['DistPerFrame'] / SecPerFrame) / mm2cm #DistPerFrame  np.nan_to_num()
-        #speeds = np.nan_to_num(np.array(trimf1['speed']))
-        #trimf1['meanSpeed'] =  mean(np.array(trimf1['speed']).tolist()) #[1:]
         speeds = np.array(trimf1['speed'])
         speeds = speeds[~np.isnan(speeds)]
-        trimf1['meanSpeed'] = np.mean(speeds) #[1:]
-        #trimf1['accumDist'] = trimf1['deltaDist'].cumsum() #[1:]
-        #########################np.mean(np.array(usedf['speed'])[~np.isnan(usedf['speed'])])
-        #trimf1['meanSpeed2_'] =  np.mean(np.array(trimf1['speed_'])[~np.isnan(trimf1['speed'])])# 
+        trimf1_meanSpeed = np.mean(speeds) #[1:]
+        trimf1['meanSpeed'] = np.mean(speeds)
+
+        trim_StraightnessIDX, trim_beeline = StraightnessIndex(np.array(trimdf['accumDist']),#[:-1], #*#
+                               np.array(trimdf['x']),
+                               np.array(trimdf['y']))
 
         ########################################################################################## Straightness Index
 
-        #usedf['fp_StraightnessIDX'], usedf['fp_beeline'] =  StraightnessIndex(np.array(usedf['accumDist']), #[:-1]
-        #                       np.array(usedf['x']),
-        #                       np.array(usedf['y'])) #np.round(, 3)
-
-        
-        #fpf1['fpNG_StraightnessIDX'], fpf1['fpNG_beeline'] =  StraightnessIndex(np.array(fpf1['accumDist']), #[:-1]
-        #                       np.array(fpf1['x']),
-        #                       np.array(fpf1['y'])) #np.round(, 3)
-        
         trimdf['trim_StraightnessIDX'], trimdf['trim_beeline'] = StraightnessIndex(np.array(trimdf['accumDist']),#[:-1], #*#
                                np.array(trimdf['x']),
                                np.array(trimdf['y'])) #np.round(, 3)
@@ -238,24 +139,14 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         trimf1['trimNG_StraightnessIDX'], trimf1['trimNG_beeline'] = StraightnessIndex(np.array(trimf1['accumDist']),#[:-1], #*#
                                np.array(trimf1['x']),
                                np.array(trimf1['y'])) #np.round(, 3)        
-        # Circ_R
-        #print(f"{id}  b4 circr   ALL: {np.array(trimf1['dTheta'])}    [1:] :{np.array(trimf1['dTheta'])[1:]} ")
         
-        #usedf['fp_circR'] = new_circR(np.array(usedf['dTheta']))
-        #fpf1['fpNG_circR'] = new_circR(np.array(fpf1['dTheta'])
-
-        #trimdf['trim_circR'] = new_circR(np.array(trimdf['dTheta'][1:])) # [1:]
+        # Circ_R
         trimdf['trim_circR'] = new_circR(np.array(trimdf['dTheta'][1:])) # [1:]
 
-        #if np.isnan(np.array(trimf1['dTheta'])[0]): #pd.isna()
         if np.isnan(np.array(trimf1['dTheta'])[0]): #pd.isna()
-            #trimf1['trimNG_circR'] = new_circR(np.array(trimf1['dTheta'])[1:])
             trimf1['trimNG_circR'] = new_circR(np.array(trimf1['dTheta'])[1:])
-            #trimf1['trimNG_circR'] = new_circR(np.array(trimF1dTheta))#trimf1['dTheta'])) #[1:] # 
         else:
-            #trimf1['trimNG_circR'] = new_circR(np.array(trimf1['dTheta']))
             trimf1['trimNG_circR'] = new_circR(np.array(trimf1['dTheta']))
-        #trimf1['trimNG_circR'] = new_circR(np.array(trimf1['dTheta'])[1:])
         
 
         #################################################################################### Chunk paths  2cm chunks
@@ -308,94 +199,63 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         
         # Trim
         if len(np.array(trimdf['accumDist'])) > 2:
-            #print("trimdf")
             trim_chunkx, trim_chunky = slimChunking(np.array(trimdf['accumDist']), np.array(trimdf['x']), np.array(trimdf['y']))
-            #print(f"{id}   x : {trim_chunkx}   y {trim_chunky}")
             trim_chunkx = np.insert(trim_chunkx, 0, np.array(trimdf['x'])[0])
             trim_chunky = np.insert(trim_chunky, 0, np.array(trimdf['y'])[0])
             if not isinstance(trim_chunkx, np.ndarray):
                 trim_chunkx = [trim_chunkx]
                 trim_chunky = [trim_chunky]
-            #print(f"trim_chunkx  {type(trim_chunkx)} {trim_chunkx}")
             trim_chunkx = np.array(trim_chunkx)
             trim_chunky = np.array(trim_chunky)
 
-            #print(f"trim_chunkx  {type(trim_chunkx)} {trim_chunkx}")
-            #if len(trim_chunkx) <=1:
-            #    fp_chunkDX = np.array([0])
-            #    fp_chunkDY = np.array([0])
             if len(trim_chunkx) >2:
                 trim_chunkDX = np.diff(trim_chunkx)
                 trim_chunkDY = np.diff(trim_chunky)
             else:
                 trim_chunkDX = [np.nan]
                 trim_chunkDY = [np.nan]
-            
-            #print(id, len(trim_chunkx))
-            
+                        
             
             if len(trim_chunkx) >2:
-                #TrimchunkTheta, trimchunkR = cart2pola(trim_chunkDX, trim_chunkDY)#trim_chunkDY)#cart2pola(trim_chunkx, trim_chunky) # cart2pola(trim_chunkx, trim_chunky)#
-                #TrimchunkTheta, trimchunkR = cart2pola(trim_chunkDX, trim_chunkDY)
+
                 TrimchunkTheta, trimchunkR = cart2pola(trim_chunkx, trim_chunky)
                 trimxt, trimyr = cart2pola(trim_chunkDX, trim_chunkDY)
                 trimChunkheading = np.insert(trimxt, 0, 0)
-                #print(len(TrimchunkTheta), len(trimchunkR), len(trimxt))
-                #trimChunkCIRCR =  new_circR(np.array(TrimchunkTheta))
                 trimChunkCIRCR =  new_circR(np.array(trimxt))
                 
                 trim_chunk = {'ID' : id, 'TrimchunkTheta' : TrimchunkTheta, 'trimchunkR' : trimchunkR, 'headings':trimChunkheading,'trimChunkCIRCR' : trimChunkCIRCR, 'chunkX' : trim_chunkx, 'chunkY' :trim_chunky}#, "trimxt": trimxt, "trimyr": trimyr}
                 trimable = True
             else:
-                #print('else trim')
                 trim_chunk = {'ID' : [id], 'TrimchunkTheta' : [np.nan], 'trimchunkR' : [np.nan], 'headings' :[np.nan] , 'trimChunkCIRCR' : [np.nan], 'chunkX' : [np.nan], 'chunkY' :[np.nan]}
         else:
-            #print('else trim')
             trim_chunk = {'ID' : [id], 'TrimchunkTheta' : [np.nan], 'trimchunkR' : [np.nan], 'headings' : [np.nan],'trimChunkCIRCR' : [np.nan], 'chunkX' : [np.nan], 'chunkY' :[np.nan]}
             #,"trim_chunkDX" : trim_chunkDX, "trim_chunkDY" : trim_chunkDY}
         trim_chunk = pd.DataFrame.from_dict(trim_chunk)
         trimchunkDict = pd.concat([trimchunkDict, trim_chunk], ignore_index = True)
-        #print(list(trimchunkDict))
 
                 
-            
-                
-                
         # Trim NG
-        #print("Trim NG")
         if len(np.array(trimf1['accumDist'])) >1: # get_chunkedPath #[1:]
             trimNG_chunkx, trimNG_chunky = slimChunking(
                 np.array(trimf1['accumDist']), np.array(trimf1['x']), np.array(trimf1['y'])) # chunk the path #[1:])
-            #trimNG_chunkx = np.insert(trimNG_chunkx, 0, np.array(trimf1['x'])[0])
-            #trimNG_chunky = np.insert(trimNG_chunky, 0, np.array(trimf1['y'])[0])
-            # np.insert(X, 0, 6., axis=0)
             trimNG_chunkx = np.insert(trimNG_chunkx, 0, np.array(trimdf['x'])[0])
             trimNG_chunky = np.insert(trimNG_chunky, 0, np.array(trimdf['y'])[0])
             trimNG_chunkx = np.array([trimNG_chunkx]) # turn to array for calcs
-            trimNG_chunky = np.array([trimNG_chunky])
-            #print(id, "x: ", trimNG_chunkx, "y:", trimNG_chunky)
-            
+            trimNG_chunky = np.array([trimNG_chunky])            
             trimNG_chunkXD = np.diff(trimNG_chunkx) # arrow direction # get the headings
             trimNG_chunkYD = np.diff(trimNG_chunky) # arrow direction
 
             if len(trimNG_chunkx) >1:
                 trimNGchunkTheta = []
                 trimNGchunkR = []
-
                 trimNGchunkTheta, trimNGchunkR = cart2pola(trimNG_chunkXD, trimNG_chunkYD) # convert to polar coords
-
-                #print(f"Ant {id}  trimNGchunkTheta {np.array(trimNGchunkTheta).T} len{len(trimNGchunkTheta)}  trimNGchunkR {trimNGchunkR}  len{len(trimNGchunkR)}")
-                
                 trimNGchunkCIRCR = new_circR(trimNGchunkTheta)#np.array(trimNGchunkTheta)) # calc circ_r
-                #trimNGchunkTheta, trimNGchunkR
                 trimng = {'ID' : id,'trimNGchunkTheta': trimNGchunkTheta, 'trimNGchunkR': trimNGchunkR, 'triNGchunkCIRCR' : trimNGchunkCIRCR, 'trimChunkx': trimNG_chunkXD, 'trimchunky': trimNG_chunkYD}
                 trimng = pd.DataFrame.from_dict(trimng)
                 trimNGchunkDict = pd.concat([trimNGchunkDict, trimng], ignore_index=True) #*#
             else:
-                #print('else trim')
                 trimng = {'ID' : [id], 'TrimchunkTheta' : [np.nan], 'trimchunkR' : [np.nan], 'headings' :[np.nan] , 'trimChunkCIRCR' : [np.nan], 'trimChunkx' : [np.nan]}
         else:
-            #print('else trim')
             trimng = {'ID' : [id], 'TrimchunkTheta' : [np.nan], 'trimchunkR' : [np.nan], 'headings' : [np.nan],'trimChunkCIRCR' : [np.nan], 'trimchunky' : [np.nan]}
 
                 
@@ -406,24 +266,16 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
             fig, axs = plt.subplots(1, 1, figsize=(10, 10), subplot_kw={'projection': 'polar'}, layout='constrained')
             
             # trimchunkDict
-            chunkdist = [c for c in np.array(trim_chunk['trimchunkR'])] # *10 #
-            #chunkdist = [c for c in np.array(trimyr[1:])]
-            
+            chunkdist = [c for c in np.array(trim_chunk['trimchunkR'])] # *10 #            
             rf1 = [r for r in np.array(trimdf['rad'])] # *10
             r_trim = np.array(trimdf['rad'])
             axs.set_ylim(0, 300)
-            #print(f" trim chunk plots. what are the red vals")
-            #print("Theta (direction)",np.array(trim_chunk['TrimchunkTheta']))
-            #print("rads (distance)",chunkdist)
-            
+
             axs.plot(np.array(trimdf['theta']), r_trim, alpha=0.3,c='dimgray')
             axs.scatter(np.array(trimdf['theta']), rf1, alpha=0.7,c='k') # fine  # theta # R2N
             axs.plot(np.array(usedf['theta']), np.array(usedf['rad']), alpha = 0.3, c='c')
             
             axs.scatter(np.array(trim_chunk['TrimchunkTheta']), chunkdist, alpha=0.7, marker='$o$',s= 60, c= 'red') # 
-            
-            #axs.plot(np.array(trimng['trimNGchunkTheta']), chunkdist, alpha=0.2,  c= 'mediumvioletred')
-            
             
             fakethetas3 = np.arange(0, 2*np.pi, 0.1)
             FakeR3 = np.full((len(fakethetas3)), 30)
@@ -432,13 +284,7 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
             fakethetas29 = np.arange(0, 2.5*np.pi, 0.1)
             FakeR29 = np.full((len(fakethetas29)), 290)
             axs.plot(fakethetas29,FakeR29,'y')
-            """
-            (np.array(trim_chunk['TrimchunkTheta'][1:])
-            chunkdist[1:]
-            trimxt
-            trimyr
-            """
-            #print(len(trim_chunk['TrimchunkTheta']), len(chunkdist))
+
             axs.quiver(np.array(trim_chunk['TrimchunkTheta'][1:]),#[1:],  # x  
                 chunkdist[1:],#[1:],      # y
                 trim_chunkDX,#[1:],    # U [0] trim_chunk    trim_chunkDX  trim_chunkDY
@@ -446,11 +292,8 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
                 alpha = 0.3,
                 color = "mediumvioletred"
                 )
-            #axs.grid(False)
             plt.title(f"{nest} {condition} {id}")
             plt.savefig(save_location+f"{nest}_{condition}_{id}_PathAndChunked.jpg", dpi=300)
-            #plt.show()
-
         
         #outdf_FP = pd.concat([outdf_FP, usedf])
         outdf_Trim = pd.concat([outdf_Trim, trimdf])

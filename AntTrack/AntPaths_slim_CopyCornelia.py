@@ -74,6 +74,7 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
 
         trim_thetaR2N =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]
         trim_finalpointRel2Nest = trim_thetaR2N[-1]
+        trim_finalpoint_theta = Thetas[-1]
         #trim_finalpointRel2Nest = rel2Nest(trim_finalpoint)
 
 
@@ -95,8 +96,9 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         trimdf['accumDist'] = trimdf['deltaDist'].cumsum()
 
         trimdf['speed'] = (trimdf['deltaDist'] / (SecPerFrame * trimdf['DI'])) / mm2cm
-        trimdf['accumSpeed'] = trimdf['speed'].cumsum() #*#
+        #trimdf['accumSpeed'] = trimdf['speed'].cumsum() #*#
 
+        trimdf['DI'] =  np.nan_to_num(np.array(trimdf['DI']))
         trimf1 = trimdf[abs(trimdf['DI']) == 1]
         trimf1_theta = trimf1['theta']
         
@@ -108,15 +110,11 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         trimdy = np.array(trimf1['dy'])
         trimdy = trimdy[~np.isnan(trimdy)]
 
-        #dx = trimf1['dx']
-        #dy = trimf1['dy']
         dx_theta, fpdy_rad = cart2pola(trimdx, trimdy) # difference in x & y in polar coords -> gives heading and distance travelled
-
 
         dTheta = np.diff(trimf1_theta)
         dTheta = np.insert(dx_theta, 0, 0)
 
-        #print('dtheta', dTheta)
         print('dx_theta', dx_theta)
         #    trimNG_circR = new_circR(np.array(dTheta))
         dTheta = np.array(dTheta)
@@ -135,25 +133,17 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
                                np.array(trimdf['x']),
                                np.array(trimdf['y'])) #np.round(, 3
 
-
-        #if np.isnan(np.array(dTheta)[0]): 
-        #    trimNG_circR = new_circR(np.array(dTheta)[1:])
-        #else:
-        
-
         #################################################################################### Chunk paths  2cm chunks
 
         # Trim
         if len(np.array(trimdf['accumDist'])) > 2:
             #print("trimdf")
             trim_chunkx, trim_chunky = slimChunking(np.array(trimdf['accumDist']), np.array(trimdf['x']), np.array(trimdf['y']))
-            #print(f"{id}   x : {trim_chunkx}   y {trim_chunky}")
             trim_chunkx = np.insert(trim_chunkx, 0, np.array(trimdf['x'])[0])
             trim_chunky = np.insert(trim_chunky, 0, np.array(trimdf['y'])[0])
             if not isinstance(trim_chunkx, np.ndarray):
                 trim_chunkx = [trim_chunkx]
                 trim_chunky = [trim_chunky]
-            #print(f"trim_chunkx  {type(trim_chunkx)} {trim_chunkx}")
             trim_chunkx = np.array(trim_chunkx)
             trim_chunky = np.array(trim_chunky)
 
@@ -163,18 +153,12 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
             else:
                 trim_chunkDX = [np.nan]
                 trim_chunkDY = [np.nan]
-            
-            #print(id, len(trim_chunkx))
-            
+                        
             
             if len(trim_chunkx) >2:
-                #TrimchunkTheta, trimchunkR = cart2pola(trim_chunkDX, trim_chunkDY)#trim_chunkDY)#cart2pola(trim_chunkx, trim_chunky) # cart2pola(trim_chunkx, trim_chunky)#
-                #TrimchunkTheta, trimchunkR = cart2pola(trim_chunkDX, trim_chunkDY)
                 TrimchunkTheta, trimchunkR = cart2pola(trim_chunkx, trim_chunky)
                 trimxt, trimyr = cart2pola(trim_chunkDX, trim_chunkDY)
                 trimChunkheading = np.insert(trimxt, 0, 0)
-                #print(len(TrimchunkTheta), len(trimchunkR), len(trimxt))
-                #trimChunkCIRCR =  new_circR(np.array(TrimchunkTheta))
                 trimChunkCIRCR =  new_circR(np.array(trimxt))
                 
                 #trim_chunk = {'ID' : id, 'TrimchunkTheta' : TrimchunkTheta, 'trimchunkR' : trimchunkR, 'headings':trimChunkheading,'trimChunkCIRCR' : trimChunkCIRCR, 'chunkX' : trim_chunkx, 'chunkY' :trim_chunky}#, "trimxt": trimxt, "trimyr": trimyr}
@@ -197,10 +181,6 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         if pplot and trimable: # and trimable and id !='552':
             #print("plottable", id)
             fig, axs = plt.subplots(1, 1, figsize=(10, 10), subplot_kw={'projection': 'polar'}, layout='constrained')
-            
-            # trimchunkDict
-            #chunkdist = [c for c in np.array(trim_chunk['trimchunkR'])] # *10 #
-            #chunkdist = [c for c in np.array(trimyr[1:])]
             
             rf1 = [r for r in np.array(trimdf['rad'])] # *10
             r_trim = np.array(trimdf['rad'])
@@ -238,15 +218,16 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
             print(f"{name}: type={type(val)}, len={len(val) if hasattr(val, '__len__') else 'scalar'}")
 
         print('trimNG_circR', trimNG_circR)
-        outDict = {'ID' : [id], 'StraightnessIndex' : [trim_StraightnessIDX], 'FrameHeadingsNoGaps2_CircR' : trimNG_circR, 'StraightnChunksCircR' : [trimChunkCIRCR], 'SpeedPerFrameNoGapsMean' : [trimf1_meanSpeed], 'FinalPointRel2Nest' : [trim_finalpointRel2Nest]}
+        outDict = {'Nest': nest, 'Condition': condition,'ID' : [id], 'StraightnessIndex' : [trim_StraightnessIDX], 'FrameHeadingsNoGaps2_CircR' : trimNG_circR, 'StraightnChunksCircR' : [trimChunkCIRCR], 'SpeedPerFrameNoGapsMean' : [trimf1_meanSpeed], 'FinalPointRel2Nest' : [trim_finalpointRel2Nest], 'FinalPoint': [trim_finalpoint_theta]}
         outdf_oneAnt = pd.DataFrame.from_dict(outDict)
         outdf = pd.concat([outdf, outdf_oneAnt], ignore_index=True)
 
 
     #outdf.to_csv(f"csv/StatsLikeCornelia{nest}_{condition}csv")
     # StatsLikeCorneliaNewNest_Unfamiliar ZV 3_MINUS1CutPathStartIndex
-    outdf.to_excel(f"csv/StatsLikeCornelia{nest}_{condition}_skip30Paths_dThetaFreshfromXY.xlsx", index=False)
+    outdf.to_excel(f"csv/StatsLikeCornelia{nest}_{condition}_skip30Paths_dThetaFreshfromXY2.xlsx", index=False)
     #return outdf #outdf_Trim, outdf_TNG, trimchunkDict#, trimNGchunkDict # #outdf_FP, fpchunkDict
+    return outdf
 
 
 

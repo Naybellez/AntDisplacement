@@ -7,10 +7,10 @@ from AT_plots import cart2pola
 # Reading in csvs
 # trimmed path
 #trimPath = "csv/RealAnts_ALL_TRIM_15426.csv" # RealAnts_ALL_TRIM
-trimPath = "csv/RealAnts_ALL_TRIM_slimmed_16426.csv" 
+trimPath = "csv/RealAnts_ALL_TRIM_slimmed_22426.csv" 
 
 # trimed paths no gapRealAnts_ALL_TRIM_slimmed_16426
-ngPath = "csv/RealAnts_ALL_TRIMNG_15426.csv" # RealAnts_ALL_TRIMNG
+ngPath = "csv/RealAnts_ALL_TRIMNG_slimmed_22426.csv" # RealAnts_ALL_TRIMNG
 all_paths_trim = pd.read_csv(trimPath)
 #print(all_paths_trim['Condition'].astype(str).unique())
 #print(all_paths_trim.head())
@@ -39,7 +39,7 @@ all_paths_ng_newNest= all_paths_ng[all_paths_ng['Nest']=='NewNest']
 from AT_plots import rel2Nest
 #print(all_paths_trim_NewNest['Condition'].unique)
 
-def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_160426.csv"):
+def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_220426.csv"):
     import astropy.stats as astro
     import scipy
     import csv

@@ -28,7 +28,7 @@ outdf.dropna().empty
 #outDict = {'ID' : [], 'StraightnessIndex' : [], 'FreamHeadingsNoGaps2_CircR' : [], 'StraightnChunksCircR' : [], 'SpeedPerFrameNoGapsMean' : [], 'FinalPointRel2Nest' : []}
 
 
-
+# Create file per condition of the statistic values cornelia then uses to calculate the means
 for nest in unique_nests:
     if nest ==  "Wigwam":
         unique_conditions = wig_uniqconds
@@ -45,6 +45,11 @@ for nest in unique_nests:
         cond=condition
         print(nest, condition)
         # Get the stats for a nest, codntion combo
-        stats_condition_CorneliaVals(usedf, nest=nest, condition=condition, pplot=False,all=True)# stats_condition(usedf, nest=nest, condition=condition, pplot=False,all=True)
+        outDict = stats_condition_CorneliaVals(usedf, nest=nest, condition=condition, pplot=False,all=True) # Could have this output the dict then create one csv file here with the means
+        outDict2df = pd.DataFrame.from_dict(outDict)
+        # calculate means
 
+        outdf = pd.concat([outdf, outDict2df])
 
+outdf.to_excel(f"csv/AntStats_likeCornelia_trim_22426.xlsx", index=False)
+# read in each file and calculate a mean per condition
