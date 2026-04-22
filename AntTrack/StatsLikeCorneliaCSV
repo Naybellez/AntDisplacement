@@ -1,0 +1,50 @@
+import pandas as pd
+import numpy as np
+
+from AntPaths_slim_CopyCornelia import stats_condition_CorneliaVals
+antTrackDF = pd.read_csv("csv/AbbottsWoodsCombinedTidy.csv")
+
+antTrackDF['ID'] = antTrackDF.ID.astype(str)
+
+antTrackDF['Condition'] = antTrackDF['Condition'].astype('str')
+
+print(np.unique(antTrackDF['Condition']))
+
+usedf = antTrackDF.copy()
+
+
+
+wig_uniqconds = np.unique(usedf[usedf['Nest']=="Wigwam"]['Condition']) # All conditions
+print(f"Wig conds {wig_uniqconds}")
+
+nn_uniqconds =  np.unique(usedf[usedf['Nest']=="NewNest"]['Condition'])  # All conditions
+print(f"NN conds {nn_uniqconds}")
+
+unique_nests = ['Wigwam','NewNest'] # specify nest  NewNest ,'''Wigwam',
+outdf = pd.DataFrame({'A' : [np.nan]})
+outdf.dropna().empty
+
+
+#outDict = {'ID' : [], 'StraightnessIndex' : [], 'FreamHeadingsNoGaps2_CircR' : [], 'StraightnChunksCircR' : [], 'SpeedPerFrameNoGapsMean' : [], 'FinalPointRel2Nest' : []}
+
+
+
+for nest in unique_nests:
+    if nest ==  "Wigwam":
+        unique_conditions = wig_uniqconds
+    elif nest == "NewNest":
+        unique_conditions = nn_uniqconds
+    ndist_list = []
+    nspeed_list = []
+    
+    nstraight_list = []
+    print('----    ------')
+    print(nest)
+    for condition in unique_conditions:
+        #dataframe = pd.DataFrame.from_dict(outDict, orient = 'columns')
+        cond=condition
+        print(nest, condition)
+        # Get the stats for a nest, codntion combo
+        stats_condition_CorneliaVals(usedf, nest=nest, condition=condition, pplot=False,all=True)# stats_condition(usedf, nest=nest, condition=condition, pplot=False,all=True)
+
+
