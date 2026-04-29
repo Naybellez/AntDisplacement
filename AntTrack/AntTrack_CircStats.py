@@ -7,10 +7,10 @@ from AT_plots import cart2pola
 # Reading in csvs
 # trimmed path
 #trimPath = "csv/RealAnts_ALL_TRIM_15426.csv" # RealAnts_ALL_TRIM
-trimPath = "csv/RealAnts_ALL_TRIM_slimmed_22426.csv" 
+trimPath = "csv/RealAnts_ALL_TRIM_slimmed_28426.csv" 
 
 # trimed paths no gapRealAnts_ALL_TRIM_slimmed_16426
-ngPath = "csv/RealAnts_ALL_TRIMNG_slimmed_22426.csv" # RealAnts_ALL_TRIMNG
+ngPath = "csv/RealAnts_ALL_TRIMNG_slimmed_28426.csv" # RealAnts_ALL_TRIMNG
 all_paths_trim = pd.read_csv(trimPath)
 #print(all_paths_trim['Condition'].astype(str).unique())
 #print(all_paths_trim.head())
@@ -39,7 +39,7 @@ all_paths_ng_newNest= all_paths_ng[all_paths_ng['Nest']=='NewNest']
 from AT_plots import rel2Nest
 #print(all_paths_trim_NewNest['Condition'].unique)
 
-def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_220426.csv"):
+def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_280426_B.csv"):
     import astropy.stats as astro
     import scipy
     import csv
@@ -89,6 +89,7 @@ def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_22
             #print("final heading list len: ",len(finalHeading))
             #rayleigh_ans = astro.rayleightest(np.array(finalHeading))
             from rayleighTest import rayleigh
+            print(cond, )
             rayleigh_p, rayleigh_ans = rayleigh(np.array(finalHeading))
             #rayleigh_ans = rayleightest(np.array(finalHeading))
             if rayleigh_p <= 0.05:
@@ -103,6 +104,13 @@ def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_22
                 std_target = 0
                 mean_R2N = 0
             #rayleigh_p = rayleigh_p[0]
+        elif target == "trim_circR":
+            mean_target = scipy.stats.circmean(usedf[target])  # circ mean wants radians
+            varience_target = scipy.stats.circvar(usedf[target])
+            std_target = scipy.stats.circstd(usedf[target])
+            rayleigh_p = 'nan'
+            rayleigh_ans = 'nan'
+            mean_R2N = 'nan'
         else:
             mean_target = np.mean(usedf[target]) # circ mean wants radians
             varience_target = np.var(usedf[target])
@@ -124,11 +132,12 @@ def get_meaan_var_std(df, target:str, unit:str, savefile = "csv/AntStats_trim_22
 # 
 # N1
 # Trimmed path
+print("N1")
 get_meaan_var_std(all_paths_trim_Wigwam, target = "speed", unit = 'cm/s')
 get_meaan_var_std(all_paths_trim_Wigwam, target = "trim_StraightnessIDX", unit = "")
 get_meaan_var_std(all_paths_trim_Wigwam, target = "trim_circR", unit = "")
-get_meaan_var_std(all_paths_trim_Wigwam, target = "Sector", unit = "")
-get_meaan_var_std(all_paths_trim_Wigwam, target = "Direction", unit = "")
+#get_meaan_var_std(all_paths_trim_Wigwam, target = "Sector", unit = "")
+#get_meaan_var_std(all_paths_trim_Wigwam, target = "Direction", unit = "")
 get_meaan_var_std(all_paths_trim_Wigwam, target = "theta", unit = "")
 
 # Trimmed No Gaps
@@ -143,11 +152,12 @@ get_meaan_var_std(all_paths_ng_Wigwam, target = "theta", unit = "")"""
 
 # N2
 # Trimmed path
+print("N2")
 get_meaan_var_std(all_paths_trim_NewNest, target = "speed", unit = 'cm/s')
 get_meaan_var_std(all_paths_trim_NewNest, target = "trim_StraightnessIDX", unit = "")
 get_meaan_var_std(all_paths_trim_NewNest, target = "trim_circR", unit = "")
-get_meaan_var_std(all_paths_trim_NewNest, target = "Sector", unit = "")
-get_meaan_var_std(all_paths_trim_NewNest, target = "Direction", unit = "")
+#get_meaan_var_std(all_paths_trim_NewNest, target = "Sector", unit = "")
+#get_meaan_var_std(all_paths_trim_NewNest, target = "Direction", unit = "")
 get_meaan_var_std(all_paths_trim_NewNest, target = "theta", unit = "")
 
 # Trimmed No Gaps

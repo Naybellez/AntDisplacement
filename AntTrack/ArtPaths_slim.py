@@ -44,6 +44,21 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         chosenIDS = [268, 289, 295, 296, 350, "268", "289", "295", "296", "350"]
         #if nest == "Wigwam" and id in chosenIDS:
         #    chosenOne = True
+        if condition == "Unfamilar FV" and nest == 'Wigwam' and str(id) == "367":
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and str(id) == "150":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and str(id) == "151":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and str(id) == "152":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "On-route 2 ZV" and nest == "NewNest" and str(id) == "598":
+            continue
+        elif condition == "Off-route 1 ZV" and nest == "NewNest" and str(id) == "592":
+            continue
    
 
         ids.append(id)

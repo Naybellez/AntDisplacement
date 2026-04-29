@@ -35,9 +35,26 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
 
     # chosen ids to view plots if all = False
     for id in unique_ids:
+        #print("Checking IDS", condition, nest, type(id))
         chosenIDS = [268, 289, 295, 296, 350, "268", "289", "295", "296", "350"]
+        N2R0_problemIds = [150, 151, 152]
         #if nest == "Wigwam" and id in chosenIDS:
         #    chosenOne = True
+        if condition == "Unfamilar FV" and nest == 'Wigwam' and str(id) == "367":
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and id == "150":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and id == "151":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "Route 0m ZV" and nest == "NewNest" and id == "152":
+            print(f"Skipping {id}")
+            continue
+        elif condition == "On-route 2 ZV" and nest == "NewNest" and str(id) == "598":
+            continue
+        elif condition == "Off-route 1 ZV" and nest == "NewNest" and str(id) == "592":
+            continue
    
 
         ids.append(id)
@@ -62,6 +79,8 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         # Trimmed paths 3cm -> 29 cm
         firstPoint, lastPoint = trimPath(fp_rad, 290, 30)
         if np.isnan(firstPoint):
+            continue
+        if np.isnan(lastPoint):
             continue
         #print(f"{id} [idx] first point {firstPoint} {fp_rad[firstPoint]} last point {lastPoint}   {fp_rad[lastPoint]}")
 
@@ -96,6 +115,8 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         trimdf['accumDist'] = trimdf['deltaDist'].cumsum()
 
         trimdf['speed'] = (trimdf['deltaDist'] / (SecPerFrame * trimdf['DI'])) / mm2cm
+        trimSpeeds = (trimdf['deltaDist'] / (SecPerFrame * trimdf['DI'])) / mm2cm
+        trimMeanSpeeds = np.mean(trimSpeeds)
         #trimdf['accumSpeed'] = trimdf['speed'].cumsum() #*#
 
         trimdf['DI'] =  np.nan_to_num(np.array(trimdf['DI']))
@@ -115,7 +136,7 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         dTheta = np.diff(trimf1_theta)
         dTheta = np.insert(dx_theta, 0, 0)
 
-        print('dx_theta', dx_theta)
+        #print('dx_theta', dx_theta)
         #    trimNG_circR = new_circR(np.array(dTheta))
         dTheta = np.array(dTheta)
         dTheta = dTheta[~np.isnan(dTheta)]
@@ -214,18 +235,18 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
             plt.savefig(save_location+f"{nest}_{condition}_{id}_PathAndChunked.jpg", dpi=300)
             #plt.show()"""
 
-        for name, val in [('trimNG_circR', trimNG_circR)]:
-            print(f"{name}: type={type(val)}, len={len(val) if hasattr(val, '__len__') else 'scalar'}")
+        #for name, val in [('trimNG_circR', trimNG_circR)]:
+        #    print(f"{name}: type={type(val)}, len={len(val) if hasattr(val, '__len__') else 'scalar'}")
 
-        print('trimNG_circR', trimNG_circR)
-        outDict = {'Nest': nest, 'Condition': condition,'ID' : [id], 'StraightnessIndex' : [trim_StraightnessIDX], 'FrameHeadingsNoGaps2_CircR' : trimNG_circR, 'StraightnChunksCircR' : [trimChunkCIRCR], 'SpeedPerFrameNoGapsMean' : [trimf1_meanSpeed], 'FinalPointRel2Nest' : [trim_finalpointRel2Nest], 'FinalPoint': [trim_finalpoint_theta]}
+        #print('trimNG_circR', trimNG_circR)
+        outDict = {'Nest': nest, 'Condition': condition,'ID' : [id], 'StraightnessIndex' : [trim_StraightnessIDX], 'FrameHeadingsNoGaps2_CircR' : trimNG_circR, 'StraightnChunksCircR' : [trimChunkCIRCR], 'SpeedPerFrameNoGapsMeanT' : [trimMeanSpeeds],'SpeedPerFrameNoGapsMeanNG' : [trimf1_meanSpeed], 'FinalPointRel2Nest' : [trim_finalpointRel2Nest], 'FinalPoint': [trim_finalpoint_theta]}
         outdf_oneAnt = pd.DataFrame.from_dict(outDict)
         outdf = pd.concat([outdf, outdf_oneAnt], ignore_index=True)
 
 
     #outdf.to_csv(f"csv/StatsLikeCornelia{nest}_{condition}csv")
     # StatsLikeCorneliaNewNest_Unfamiliar ZV 3_MINUS1CutPathStartIndex
-    outdf.to_excel(f"csv/StatsLikeCornelia{nest}_{condition}_skip30Paths_dThetaFreshfromXY2.xlsx", index=False)
+    outdf.to_excel(f"csv/StatsLikeCornelia{nest}_{condition}_290426.xlsx", index=False)
     #return outdf #outdf_Trim, outdf_TNG, trimchunkDict#, trimNGchunkDict # #outdf_FP, fpchunkDict
     return outdf
 
@@ -308,6 +329,7 @@ def trimPath(rad, big:int, smol:int):
         
     elif max(rad)<= big:
         lastpoint = len(rad)-1
+        #lastpoint = np.nan
     
     if max(rad) > smol:                        # first data point when ant crosses the 3cm boundry
         distsmoler3 = np.where(rad>smol)

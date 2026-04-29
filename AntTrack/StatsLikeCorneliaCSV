@@ -51,5 +51,5 @@ for nest in unique_nests:
 
         outdf = pd.concat([outdf, outDict2df])
 
-outdf.to_excel(f"csv/AntStats_likeCornelia_trim_22426.xlsx", index=False)
+outdf.to_excel(f"csv/AntStats_likeCornelia_trim_290426.xlsx", index=False)
 # read in each file and calculate a mean per condition
