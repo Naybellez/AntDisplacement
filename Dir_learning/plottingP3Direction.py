@@ -105,3 +105,17 @@ def plot_predictions(preds, targets, peakdists, num_samples=5, runname="", save_
     plt.savefig(save_loc+savename+".jpg", dpi=100, bbox_inches="tight")#, )
     #print("plot_predictions SAVED")
     plt.show()
+
+
+
+def get_random_nums(length):
+        import random   
+        out = []
+        for i in range(length):
+            out.append(random.randint(0, 359))
+        return out
+
+labels = get_random_nums(30)
+predictions = get_random_nums(30)
+
+#plot_confusion(predictions, labels, title="", run_name="")

@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from AT_plots import cart2pola, rel2Nest
 from statistics import mean
 import openpyxl
+from circStatinPy import new_circR
 
 
 def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, save_location="C:/Users/frogl/LecunBackup_repo/AntvisBackup/AntTrack/csv/"):
@@ -339,34 +340,6 @@ def trimPath(rad, big:int, smol:int):
         firstPoint = np.nan #0 # N2 off route 1 594
     
     return firstPoint, lastpoint
-
-
-
-def new_circR(alpha, w=None, d=0, dim=0):
-    """
-    alpha : sample of angles in radians
-    w : number of incidences if data binned. 
-    d : spacing of bin centers 
-    dim : compute along this dimension. we want the first non-zero element
-
-    this function is not going to be used on binned data
-    """
-
-    if w is None:
-        w = np.ones_like(alpha)
-    w = np.array(w)
-
-    k = np.exp(1j*alpha) # different variation  of exp? - math, math & cmath
-    r = np.sum(np.multiply(w, k), axis=dim) # weighted sum of cos & sin of angles.
-    # obtain length
-    #r = np.single(abs(r)) / sum(w, dim)
-    r = abs(r) / sum(w, dim)
-
-    # if bin spacing - apply coorection factor to correct for bias in estimation of r
-    if d != 0:
-        c = d/2/np.sin(d/2)
-        r = c*r
-    return r
 
 
 

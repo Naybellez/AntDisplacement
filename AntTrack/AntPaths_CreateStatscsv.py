@@ -7,7 +7,7 @@ from ArtPaths_slim import stats_condition
 Run this script to create csv holding statistical information for ant releases - seporated by nest, condition
 """
 
-antTrackDF = pd.read_csv("csv/AbbottsWoodsCombinedTidy.csv")
+antTrackDF = pd.read_csv("AntTrack/csv/AbbottsWoodsCombinedTidy.csv")
 
 antTrackDF['ID'] = antTrackDF.ID.astype(str)
 
@@ -33,6 +33,10 @@ allTrimNGdata = allTrimNGdata.drop('A', axis = 1)
 # full path (No trimming)
 allFPdata =  pd.DataFrame({'A':[]})
 allFPdata = allFPdata.drop('A', axis = 1)
+
+# full path (No trimming)
+allCHUNKdata =  pd.DataFrame({'A':[]})
+allCHUNKdata = allCHUNKdata.drop('A', axis = 1)
 
 
 wig_uniqconds = np.unique(usedf[usedf['Nest']=="Wigwam"]['Condition']) # All conditions
@@ -82,11 +86,12 @@ for nest in unique_nests:
                 #          "Straightness_Index" : [np.nan], "trim_CircR_chunked" : [np.nan],
                 #          "trimChunk_CircR": [np.nan], "TrimspeedPerFramemean": [np.nan]}
                 newrow = {"Nest": [nest], "Condition": [condition],"Ant ID": [i], "TrimStraightnessIndex":[np.nan], "TrimNoGaps_CircR": [np.nan], "TrimChunksCircR": [np.nan],
-                         "TrimSpeedPerFrameNoGapsMean":[np.nan], "TrimFinalPointRelToNest":[np.nan], "TrimLengthTotalmm" :[np.nan], "TrimBeelinePath (mm)" :[np.nan]}
+                         "TrimSpeedPerFrameNoGapsMean":[np.nan], "TrimFinalPointRelToNest":[np.nan], "TrimLengthTotalmm" :[np.nan], "TrimBeelinePath (mm)" :[np.nan], "trim_CircR_chunked": np.nan}
             dataframe = pd.concat([dataframe, pd.DataFrame(newrow)], ignore_index=True)
-        dataframe.to_csv(f"csv/{nest}_{cond}.csv")
+        #dataframe.to_csv(f"csv/{nest}_{cond}.csv")
         allTrimdata = pd.concat([allTrimdata, outdf_Trim], ignore_index=True)
         allTrimNGdata = pd.concat([allTrimNGdata, outdf_TNG], ignore_index=True)
+        allCHUNKdata = pd.concat([allCHUNKdata, trimNGchunkDict], ignore_index=True)
         #allFPdata = pd.concat([allFPdata, outdf_FP], ignore_index=True)
         #clear_output()
             
@@ -118,7 +123,10 @@ else:
 # Save Dataframes as csvs   # Save Dataframes as csvs   # Save Dataframes as csvs   # Save Dataframes as csvs   
 
 # Save the Trimmed data
-allTrimdata.to_csv("csv/RealAnts_ALL_TRIM_slimmed_28426.csv")
+allTrimdata.to_csv("AntTrack/csv/RealAnts_ALL_TRIM_slimmed_170626.csv")
 
 # Save the Trimmed No Gap data
-allTrimNGdata.to_csv("csv/RealAnts_ALL_TRIMNG_slimmed_28426.csv")
+allTrimNGdata.to_csv("AntTrack/csv/RealAnts_ALL_TRIMNG_slimmed_170626.csv")
+
+# chunked data
+allCHUNKdata.to_csv("AntTrack/csv/RealAnts_ALL_CHUNKED_slimmed_170626.csv")

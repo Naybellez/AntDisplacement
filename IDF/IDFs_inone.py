@@ -18,7 +18,7 @@ from PIL import Image, ImageChops
 
 import pickle
 
-def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, hasData=False):
+def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, hasData=False, res= [452, 144]):
 
     # have specific folder for these specific sets of data
     # count files in folder  --- num
@@ -39,7 +39,7 @@ def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/S
         #print(len(images_by_loc), images_by_loc[:][0])
         loc_names = [i[0] for i in images_by_loc]
         sorted_by_datetime = sort_by_datetime(images_by_loc)
-        loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path) #
+        loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path, res = res) #
         # time is in loc_roll_diffs[:][2][2]
         #print("IDF handler. loc_names", loc_names)
         if not os.path.exists(save_path):
@@ -47,10 +47,8 @@ def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/S
         with open(file, "wb") as f:
             pickle.dump([loc_roll_diffs, loc_names], f)
 
-    #print("IDF handler. loc_names", loc_names)
-    #print(len(loc_roll_diffs))
-    # [location[0], startdate, example_outs]
-    multiplot(loc_roll_diffs,loc_names=loc_names, seasons=seasons, entries= entries)
+
+    multiplot(loc_roll_diffs,loc_names=loc_names, seasons=seasons, entries= entries, save_path=save_path)
 
 
 def IDF_Blankhandler(image_path, seasons=True, entries=11):
@@ -142,7 +140,7 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
     #######################################################################################
     ##################################################################################
 
-def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", entries=11, seasons=True): #  w_space=-0.45, h_space=0.01,
+def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", entries=11, seasons=True, save_path="/Downloads/"): #  w_space=-0.45, h_space=0.01,
     cols = ['2D', '3D']
     rows = ['Location']
     # time is in chosen_figs[k][2][2]
@@ -263,9 +261,9 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
     #                                                                      x, y, width, height
     fig.legend(handles=legend_elements, loc ='upper center', bbox_to_anchor=(0.5, 0.91), fontsize='large')
     if seasons:
-        plt.savefig(f"Multi_rIDF_SEASONS_{condition}.png", dpi=500, bbox_inches="tight")
+        plt.savefig(f"{save_path}_Multi_rIDF_SEASONS_{condition}.png", dpi=500, bbox_inches="tight")
     else:
-        plt.savefig(f"Multi_rIDF_DAYTME_{condition}.png", dpi=500, bbox_inches="tight")
+        plt.savefig(f"{save_path}_Multi_rIDF_DAYTME_{condition}.png", dpi=500, bbox_inches="tight")
     #plt.show()
 
 def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, azm=0, count_cent=1, locname ="", save_loc = '/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/rIDF/Multi/Unwrapped/', start_date="", seasons=True):
@@ -328,9 +326,9 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
     # Adding navy blue line connect minima for each image idf
     if rotate_axis == False:
         #             x          y      z
-        ax1.plot([0]*len(mins), dates, mins, color = 'navy')
+        ax1.plot([0]*len(mins), dates, mins, color = 'navy', alpha=0.6)
     if rotate_axis:
-        ax1.plot(dates, mins, color = 'navy')
+        ax1.plot(dates, mins, color = 'navy', alpha=0.6)
 
         #addition = 'rotate'+'e'+str(elv)+'azim'+str(azm)
     #else:
@@ -458,19 +456,19 @@ def get_MA(input_date):
     else:
         return 'evening'
 
-def get_roll_diffs(sorted_by_datetime, image_path):
+def get_roll_diffs(sorted_by_datetime, image_path, res = [452, 144]):
     # handles getting the pixel differences per 1 degree roll
         roll_differences = []
         for location in sorted_by_datetime:
             #print('location:',location[0][0])
             if len(location[1]) <=0:
                 continue
-            example_outs, _, startdate = get_rollDifferences(location[1], type='rIDF', image_path = image_path)
+            example_outs, _, startdate = get_rollDifferences(location[1], type='rIDF', image_path = image_path, res = res)
             roll_differences.append([location[0], startdate, example_outs[1:]])
         return roll_differences
 
 
-def get_rollDifferences(SortedLocation, type, image_path):
+def get_rollDifferences(SortedLocation, type, image_path, res = [452, 144]):
     # calculates the total pixel difference between image A and image B
     # image B is image A with yaw axis roll applied
     # output is a list where each element is a nested list of location name and all rotational difference information
@@ -482,6 +480,10 @@ def get_rollDifferences(SortedLocation, type, image_path):
     example_outs = []
     # reading in the first image of the sorted by location images
     img = cv2.imread(image_path + SortedLocation[0])
+    if res != [452, 144]:
+        img = cv2.resize(img, (res[0], res[1]))
+    
+    print(f"get_rolldifference.   img shape post resize :   {img.shape}")
     # number of seconds in a day, this is to know how long had passed between the first image (reference image) capture and the comparison image
     secondsperday = 86400
     # extract the date from the file name

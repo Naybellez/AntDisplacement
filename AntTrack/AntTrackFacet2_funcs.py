@@ -8,20 +8,23 @@ import cv2
 import os
 import astropy.stats as astro
 import scipy
+from pycircstat2.descriptive import circ_mean_ci
 import sys
 import matplotlib.gridspec as gridspec
 sys.path.append("../../.'")
 
 from AT_plots import polarPlot_largeDF, cart2pola, rel2Nest, get_angle
+from circStatinPy import circ_CI
+
 import map_funcs as Map
 import N1_distDir as N1
 import N2_distDir as N2
 #             f = create_Overlayed_polar_plot3(df, cond, nest, title="")
 from scipy.interpolate import interp1d
-def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates, condition, nest, title:str, pindex='frame', save =False, xname='x', yname='y', bkgrnd=None, step =10, foodcentered =False, save_path='/its/home/nn268/antvis/antvis/optics/Captains_Log/Exp2_AntTracks/abbotsplots/multipath/'):
+def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates, condition, nest, title:str, pindex='frame', save =False, xname='x', yname='y', bkgrnd=None, step =10, foodcentered =False, save_path='C:/Users/frogl/OneDrive/Desktop/plotting_tree/'):
     # create plot base
     annotation_offset = 80#43
-    t_offset = annotation_offset*1.6 #1.1
+    t_offset = annotation_offset*1#1.6 #1.1
     n_offset =annotation_offset*1.6
     alphaval = 1 # 0.1
 
@@ -30,7 +33,7 @@ def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates
         index =(2*i +j)-1 #i+j +1#- 1 # get rows
     elif numcols == 1:
         index = i
-    print(f"createOverlayedPlot  i {i}  index {index}   numrows {numrows}  numcols {numcols}")
+    #print(f"createOverlayedPlot  i {i}  index {index}   numrows {numrows}  numcols {numcols}")
     axarr = fig.add_subplot(gs[i, j], projection='polar')
     ax2 = fig.add_subplot(gs[i, j], projection='polar') #fig.add_subplot(numrows, numcols, index, projection='polar')
     ax2.set_rorigin(-260) # -70  -200
@@ -86,8 +89,8 @@ def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates
         # if heading dir within 45 adn 135
         #if abs(np.rad2deg(theta[-1])) >= 135 and abs(np.rad2deg(theta[-1])) <= 180:
         #    scatter2 = axarr.plot(theta, r, alpha=alphaval, linewidth=0.5, color="red")
-        else:
-            scatter2 = axarr.plot(theta, r, alpha=alphaval, color='k', linewidth=0.5) # paths plot
+        #else:
+        scatter2 = axarr.plot(theta, r, alpha=alphaval, color='k', linewidth=0.5) # paths plot
 
     axarr.grid(False)
     axarr.set_ylim(0, 360)
@@ -163,18 +166,33 @@ def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates
     rayleigh_ans = astro.rayleightest(final_heading_array)
     print(nest, condition," RAYLEIGH ANS ",rayleigh_ans)
     if rayleigh_ans <= 0.05:
+        #print(final_heading_array)
         mean_heading_theta = scipy.stats.circmean(final_heading_array) # circ mean wants radians
         print(nest, condition, np.rad2deg(mean_heading_theta))
         var_heading_theta = scipy.stats.circvar(final_heading_array)
         std_heading_theta = scipy.stats.circstd(final_heading_array)
+        ci_low, ci_up = circ_mean_ci(final_heading_array, method="approximate") # approximate   dispersion
+        ## Debugging Print
+        print(" # Antos  ", len(final_heading_array))
+        print("Mean ",np.rad2deg(mean_heading_theta))
 
-        varpointstart = mean_heading_theta-var_heading_theta
-        varpointend =  mean_heading_theta+var_heading_theta
+        #CI =  circ_CI(final_heading_array)
+        #print(f"CI {np.rad2deg(CI)}")
+        #print(f"       CI_low : {(np.rad2deg(mean_heading_theta)+180) - np.rad2deg(CI)}                 CI_up : {(np.rad2deg(mean_heading_theta)+180 ) + np.rad2deg(CI)}  ")
         
-        curve_x = np.linspace(varpointstart,varpointend)#
-        curve_y = interp1d((varpointstart,varpointend), [75, 75])(curve_x) # #[35, 35] [70, 70]
+        ## Debugging Print
+
+        #varpointstart = mean_heading_theta-var_heading_theta
+        #varpointend =  mean_heading_theta+var_heading_theta
+        
+        curve_x = np.linspace(ci_low,ci_up)#
+        curve_y = interp1d((ci_low,ci_up), [75, 75])(curve_x) # #[35, 35] [70, 70]
+
 
         ax2.plot(curve_x, curve_y, color= '#9E3549') # plot the variance arch
+        # plot th CI arch
+
+
         # +65,  55 55, 45
         ax2.annotate("", xy=(mean_heading_theta,annotation_offset+20), xytext=(mean_heading_theta, annotation_offset+10), arrowprops=dict(arrowstyle='simple', color='orange', mutation_scale=15), annotation_clip=False) # plot mean arrow
 
@@ -204,7 +222,7 @@ def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates
     return final_heading_array
 
 
-def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -0.45, h_space=1.01, legendpos = (0.35, 0.49, 0.5, 0.5), row_label_rotation=25, startpo2_B =0.9, startpo2_A = 0.81): #-0.45, 0.1 1.01
+def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -0.45, h_space=1.01, legendpos = (0.35, 0.49, 0.5, 0.5), row_label_rotation=25, startpo2_B =0.9, startpo2_A = 0.81): #-0.45, 0.1 1.01()
 
     df['ID'] == df['ID'].astype('str')
 
@@ -227,7 +245,7 @@ def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -
         for j in range(numcols):
             cond = conditions[i]
             nes = nests[j]
-            print(f"multiTrackplot3   I {i}  cond {cond}          J {j}  nest {nes}  ")
+            #print(f"multiTrackplot3   I {i}  cond {cond}          J {j}  nest {nes}  ")
             finalHeadings=create_Overlayed_polar_plot3(fig,i, j,gs, numrows, numcols,  df, cond, nes, title="")#plot_image(axarr[i, j], df, cond, nes) # imagelist[i*2 +j]
             headings_dict.update({f'{nes} {cond}': finalHeadings})
     # Row (condition) labels
@@ -249,7 +267,7 @@ def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -
             c = replaceDict[c]
         s = c.replace("Unfamiliar", "Distant")
         y_pos = startpo2_A - (i * (startpo2_B/ numrows)) # .79 
-        fig.text(0.80, y_pos-row_buffer, s, rotation=row_label_rotation, va='center', ha='center', fontsize =12) #0.76
+        fig.text(0.90, y_pos-row_buffer, s, rotation=row_label_rotation, va='center', ha='center', fontsize =12) #0.76 0.80
         row_buffer -= 0.01
 
     fig.subplots_adjust(top=0.92)
@@ -302,7 +320,7 @@ def multiTrackplot3(df, conditions:list, savename, nestnum = 'both', w_space = -
             x, y,
             color='#9E3549',
             linewidth=2,   # match your plotted linewidth
-            label='Variance'
+            label='CI'
         )
         ]
     

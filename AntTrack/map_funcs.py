@@ -39,6 +39,8 @@ def draw_details(distance, offset_labelpos, offset_tracks, path_colour, rotation
     else:
         middle = linepos
     label_position = coords[0][middle]+offset_labelpos, coords[1][middle]+offset_labelpos+yadjust
+    #label_position = coords[0][-1]+offset_labelpos, coords[1][-1]+offset_labelpos+yadjust
+    #label_position = int(len(coords[0]))
     plt.text(*label_position, f"{distance[0]}m", ha='center', va='center', fontsize=textsize, weight='bold', c= path_colour, rotation=rotation, path_effects=[pe.withStroke(linewidth=2, foreground='grey')])
 
 def plot_tracks(distangle, ax=None, colour='pink', offset=0):

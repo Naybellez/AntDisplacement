@@ -155,5 +155,5 @@ ax.set_yticklabels([])
 ax.set_xticklabels([])
 # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW 
 #ax.axis('off')
-plt.savefig("C:/Users/frogl/OneDrive/Desktop/plotting_tree/MapN1"+".jpg", format='jpg', bbox_inches="tight", dpi=500)
+plt.savefig("C:/Users/frogl/OneDrive/Desktop/plotting_tree/MapN1_c"+".jpg", format='jpg', bbox_inches="tight", dpi=500)
 #plt.show()
