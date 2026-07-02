@@ -16,9 +16,9 @@ sys.path.append("../../.'")
 from AT_plots import polarPlot_largeDF, cart2pola, rel2Nest, get_angle
 from circStatinPy import circ_CI
 
-import map_funcs as Map
-import N1_distDir as N1
-import N2_distDir as N2
+import AntTrack.Maps.map_funcs as Map
+import AntTrack.Maps.N1_distDir as N1
+import AntTrack.Maps.N2_distDir as N2
 #             f = create_Overlayed_polar_plot3(df, cond, nest, title="")
 from scipy.interpolate import interp1d
 def create_Overlayed_polar_plot3(fig, i, j, gs, numrows, numcols, df_coordinates, condition, nest, title:str, pindex='frame', save =False, xname='x', yname='y', bkgrnd=None, step =10, foodcentered =False, save_path='C:/Users/frogl/OneDrive/Desktop/plotting_tree/'):

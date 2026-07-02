@@ -2,7 +2,7 @@
 # following code layed out in matlbab library circstat
 # https://github.com/circstat/circstat-matlab/blob/master/circ_rtest.m
 
-from ArtPath_statfns import new_circR
+from AntTrack.workingout.ArtPath_statfns import new_circR
 import numpy as np
 
 def rayleigh(alpha, w=None, d=0):

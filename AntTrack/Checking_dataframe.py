@@ -6,7 +6,7 @@ import os
 import sys
 sys.path.append("../../.'")
 from  AT_plots import polarPlot_largeDF, cart2pola, rel2Nest, get_angle
-import N1_distDir as N1
+import AntTrack.Maps.N1_distDir as N1
 
 #from AntTrackFacet2_funcs import multiTrackplot3
 

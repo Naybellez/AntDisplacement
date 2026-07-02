@@ -90,6 +90,10 @@ def stats_condition(df, nest, condition, pplot=False, all=True, save_location="C
         trimdf['DI'] =  trimdf['frame'].diff(periods = 1) # -1 compare to next row; 1 compare to previous row
 
         Thetas, _ = cart2pola(trimdf['x'], trimdf['y'])
+        if condition == "Unfamilar ZV 3":
+            print(condition, " alignement adjustment")
+            Thetas = [np.deg2rad(np.rad2deg(t) + 22.5 )for t in Thetas]
+
         trimdf['theta'] = Thetas
         trimdf['thetaR2N'] =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]
         trim_thetaR2N =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]

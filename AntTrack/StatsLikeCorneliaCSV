@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 
 from AntPaths_slim_CopyCornelia import stats_condition_CorneliaVals
-antTrackDF = pd.read_csv("csv/AbbottsWoodsCombinedTidy.csv")
+antTrackDF = pd.read_csv("AntTrack/csv/AbbottsWoodsCombinedTidy.csv")
 
 antTrackDF['ID'] = antTrackDF.ID.astype(str)
 
@@ -50,6 +50,7 @@ for nest in unique_nests:
         # calculate means
 
         outdf = pd.concat([outdf, outDict2df])
-
-outdf.to_excel(f"csv/AntStats_likeCornelia_trim_290426.xlsx", index=False)
+#C:\Users\frogl\LecunBackup_repo\AntvisBackup\AntTrack
+print("SAVING")
+outdf.to_excel(f"AntTrack/csv/AntStats_likeCornelia_trim_190626.xlsx", index=False)
 # read in each file and calculate a mean per condition

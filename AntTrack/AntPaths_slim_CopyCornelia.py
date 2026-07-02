@@ -6,6 +6,7 @@ from statistics import mean
 import openpyxl
 from circStatinPy import new_circR
 
+# C:\Users\frogl\LecunBackup_repo\AntvisBackup\AntTrack\csv
 
 def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, save_location="C:/Users/frogl/LecunBackup_repo/AntvisBackup/AntTrack/csv/"):
     # delta dist
@@ -41,7 +42,8 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         N2R0_problemIds = [150, 151, 152]
         #if nest == "Wigwam" and id in chosenIDS:
         #    chosenOne = True
-        if condition == "Unfamilar FV" and nest == 'Wigwam' and str(id) == "367":
+        if condition == "Unfamiliar FV" and nest == 'Wigwam' and str(id) == "367":
+            print(f"Skipping {id}")
             continue
         elif condition == "Route 0m ZV" and nest == "NewNest" and id == "150":
             print(f"Skipping {id}")
@@ -89,6 +91,9 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
         trimdf['DI'] =  trimdf['frame'].diff(periods = 1) # -1 compare to next row; 1 compare to previous row
 
         Thetas, _ = cart2pola(trimdf['x'], trimdf['y'])
+        #if condition == "Unfamiliar ZV 3":
+        #    print("unfam3, offset being added")
+        #    Thetas = [np.deg2rad(np.rad2deg(t) + 22.5 )for t in Thetas]
         trimdf['theta'] = Thetas
         trimdf['thetaR2N'] =  [rel2Nest(np.rad2deg(theta)) for theta in Thetas]
 
@@ -247,7 +252,7 @@ def stats_condition_CorneliaVals(df, nest, condition, pplot=False, all=True, sav
 
     #outdf.to_csv(f"csv/StatsLikeCornelia{nest}_{condition}csv")
     # StatsLikeCorneliaNewNest_Unfamiliar ZV 3_MINUS1CutPathStartIndex
-    outdf.to_excel(f"csv/StatsLikeCornelia{nest}_{condition}_290426.xlsx", index=False)
+    outdf.to_excel(f"AntTrack/csv/StatsLikeCornelia{nest}_{condition}_290426.xlsx", index=False)
     #return outdf #outdf_Trim, outdf_TNG, trimchunkDict#, trimNGchunkDict # #outdf_FP, fpchunkDict
     return outdf
 
