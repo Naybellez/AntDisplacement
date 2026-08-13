@@ -236,3 +236,15 @@ def choose_scheduler(save_dict, optimizer):
     elif save_dict['scheduler'] == "NoSched":
         scheduler = None
     return scheduler
+
+def set_lossfn(lf):
+    print(f"set_lossfn    lf  {lf}")
+    if isinstance(lf, list):
+        lf = lf[0]
+    if lf =='MSE':
+        loss_fn = nn.MSELoss()
+    elif lf == 'CrossEntropy':
+        loss_fn = nn.CrossEntropyLoss()
+    else:
+        loss_fn = lf
+    return loss_fn

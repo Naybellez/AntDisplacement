@@ -97,18 +97,71 @@ def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_l
     plt.show()
 
 
-def plot_predictions(preds, targets, peakdists, num_samples=5, runname="", save_loc =""):
-    preds = preds.detach().cpu()
-    targets = targets.detach().cpu()
+def plot_confusion_mlp(predictions: list, actual: list,
+                         save_location=None, fig=None, subplot_spec=None):
+
+    gs = subplot_spec.subgridspec(nrows=1, ncols=1, wspace=0.3, hspace=0.3)
+
+    save_location = check_save_path(save_location)
+    sns.set()
+
+    font1 = {'family': 'serif', 'color': 'darkblue', 'size': 14}
+    font2 = {'family': 'serif', 'color': 'darkblue', 'size': 12}
+    label = np.arange(0, 36, 1)
+    disp_labels = np.arange(0, 36, 1)
+
+    if type(predictions[0]) != int:
+        predict_base = [int(l.argmax()) for l in predictions]
+    if type(actual[0]) != int:
+        actual_base = [int(l.argmax()) for l in actual]
+
+    predict_array = np.array([int(np.round(i/10)) for i in predict_base])
+    actual_array = np.array([int(np.round(i/10)) for i in actual_base])
+
+    ax = fig.add_subplot(gs[0, 0])
+
+    train_epoch_matrix = confusion_matrix(actual_array, predict_array, labels=label)
+    disp = ConfusionMatrixDisplay(train_epoch_matrix, display_labels=disp_labels)
+    disp.plot(cmap='plasma', include_values=False, ax=ax, colorbar=False)   # <-- ax added
+
+    ax.set_xlabel('Predicted Label', fontdict=font2)
+    ax.set_ylabel('Target Label', fontdict=font2)
+
+    xticks = ax.get_xticks()
+    xticklabels = [t.get_text() for t in ax.get_xticklabels()]
+    yticks = ax.get_yticks()
+    yticklabels = [t.get_text() for t in ax.get_yticklabels()]
+    ax.set_xticks(xticks[::10])
+    ax.set_xticklabels(xticklabels[::10])
+    ax.set_yticks(yticks[::10])
+    ax.set_yticklabels(yticklabels[::10])
+
+    if save_location is not None:
+        plt.savefig(save_location + '/' + 'Conf_mtrx' + '.png',
+                    format='png', bbox_inches="tight")
+
+
+
+def plot_predictions(preds, targets, num_samples=5, runname="", save_loc ="", peakdists=None):
+    print("plot_predictions     ACTIVATED")
+    preds = preds#.detach().cpu()
+    targets = targets#.detach().cpu()
+    print(type(targets), len(targets))
     num_samples = min(num_samples, len(preds))
-    print(num_samples)
+
     fig, axes = plt.subplots(nrows=num_samples, ncols=1, sharex=True,  figsize=(6.4, num_samples*2)) # *2
-    print(len(axes))
-    for i in range(num_samples): # range(num_samples):
-        axes[i].plot(targets[i], label="Label", color='grey', linewidth=2) #black
-        axes[i].plot(preds[i], label="Pred", color='red', linestyle='--')
-        axes[i].set_title(f"Sample {i} | Target Peak : {targets[i].argmax().item()} | Pred Peak : {preds[i].argmax().item()} | PeakDist : {peakdists[i]}") 
-        #if i < num_samples :
+
+        
+    for i in range(0,num_samples): # range(num_samples):
+
+        predictions_scaled = [p / np.sqrt(np.sum(p**2)) for p in preds]
+        targets_scaled = [l / np.sqrt(np.sum(l**2)) for l in targets]
+
+        axes[i].plot(targets_scaled[i], label="Label", color='grey', linewidth=2) #black
+        axes[i].plot(predictions_scaled[i], label="Pred", color='red', linestyle='--')
+        #axes[i].set_title(f"Sample {i} | Target Peak : {targets[i].argmax().item()} | Pred Peak : {preds[i].argmax().item()} | PeakDist : {peakdists[i]}") 
+        #axes[i].set_title(f"Sample {i} | Target Peak : {max(targets[i])} | Pred Peak : {max(preds[i])} | PeakDist : {peakdists}") 
+
         if i != num_samples-1:
             axes[i].tick_params(
                 axis='x',          # changes apply to the x-axis
@@ -120,10 +173,56 @@ def plot_predictions(preds, targets, peakdists, num_samples=5, runname="", save_
         
     #plt.legend()#loc='upper left')
     savename = checkSaveName(save_loc, f"PlotPreds_"+runname) # saveloc, savename)
-    plt.savefig(save_loc+savename+".jpg", dpi=100, bbox_inches="tight")#, )
+    #plt.savefig(save_loc+savename+".jpg", dpi=100, bbox_inches="tight")#, )
     #print("plot_predictions SAVED")
-    plt.show()
+    #plt.show()
 
+
+def plot_predictions_mpl(preds, targets, fig=None,  subplot_spec=None,pred_colour = "red", label_colour="grey", num_samples=5, runname="", save_loc ="", peakdists=None, y_labels=None):
+    from matplotlib.ticker import NullLocator
+    print("plot_predictions     ACTIVATED")
+    preds = preds
+    targets = targets
+    num_samples = min(num_samples, len(preds))
+    if fig == None:
+        fig, axes = plt.subplots(nrows=num_samples, ncols=1, sharex=True,  figsize=(10, num_samples*2)) # *2
+    else:
+        gs = subplot_spec.subgridspec(nrows=num_samples, ncols=1)
+        
+    for i in range(0,num_samples): # range(num_samples):
+
+        predictions_scaled = [p / np.sqrt(np.sum(p**2)) for p in preds]
+        targets_scaled = [l / np.sqrt(np.sum(l**2)) for l in targets]
+
+        axes = fig.add_subplot(gs[i, 0])
+        axes.plot(targets_scaled[i], label="Label", color=label_colour, linewidth=2, alpha=0.5) #black
+        axes.plot(predictions_scaled[i], label="Pred", color=pred_colour,  alpha=0.5) # linestyle='--',
+        #axes[i].plot(targets_scaled[i], label="Label", color='grey', linewidth=2) #black
+        #axes[i].plot(predictions_scaled[i], label="Pred", color='red', linestyle='--')
+        #axes[i].set_title(f"Sample {i} | Target Peak : {targets[i].argmax().item()} | Pred Peak : {preds[i].argmax().item()} | PeakDist : {peakdists[i]}") 
+        #axes[i].set_title(f"Sample {i} | Target Peak : {max(targets[i])} | Pred Peak : {max(preds[i])} | PeakDist : {peakdists}") 
+        #plt.tick_params(left=False)
+        #plt.yticks([])
+        #plt.tick_params(axis='y', which='both', left=False, labelleft=True)
+
+        axes.yaxis.set_major_locator(NullLocator())
+        
+        if y_labels:
+            axes.set_ylabel(y_labels[i], fontsize=8, fontdict={'weight': 'bold'}, rotation=0)
+            axes.yaxis.set_label_coords(-0.15, 0.5)
+            
+        plt.yticks() 
+        if i != num_samples-1:
+            axes.tick_params(
+                axis='x',          # changes apply to the x-axis
+                which='both',      # both major and minor ticks are affected
+                bottom=False,      # ticks along the bottom edge are off
+                top=False,         # ticks along the top edge are off
+                labelbottom=False)
+        if i ==0:
+            axes.legend(bbox_to_anchor=(1, 1.2), fontsize=8)#(loc="right")
+        
+    savename = checkSaveName(save_loc, f"PlotPreds_"+runname) # saveloc, savename)
 
 
 def get_random_nums(length):
@@ -137,3 +236,4 @@ labels = get_random_nums(30)
 predictions = get_random_nums(30)
 
 #plot_confusion(predictions, labels, title="", run_name="")
+

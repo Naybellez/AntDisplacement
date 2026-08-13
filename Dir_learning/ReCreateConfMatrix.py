@@ -30,10 +30,10 @@ df_7c_113 = pd.read_csv(path+path7c+csv_7c_113)
 #print(df_7c_452.head(2))
 print(list(df_7c_452))
 #print(df_7c_452["TESTAccBase"])
-def confPerSim(df, title=""):
+def confPerSim(df):
     for row in range(len(df)):
         sim = df.iloc[row]
-        
+        title = f"{sim['model_name']}_{sim['resolution']}_{sim['seed']}"
         #filtered_sim = sim[['model_name', 'resolution', 'test_predict', 'test_labels']]
         sim["test_predict"] = ast.literal_eval(sim["test_predict"])
         sim["test_labels"] = ast.literal_eval(sim["test_labels"] )
@@ -45,7 +45,7 @@ def confPerSim(df, title=""):
         #test_predict = ast.literal_eval(sim["test_predict"])
         #test_labels = ast.literal_eval(sim["test_labels"] )
         #print(test_labels[0])
-        plot_confusion(predictions=sim["test_predict"], actual=sim["test_labels"], title=title, run_name=title)
+        plot_confusion(predictions=sim["test_predict"], actual=sim["test_labels"], title=title, run_name="")
         
         
 
