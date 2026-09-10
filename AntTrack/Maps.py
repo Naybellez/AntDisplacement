@@ -3,10 +3,10 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import numpy as np
 
 
-image_path  = "C:/Users/frogl/Downloads/Box_out/N1/circ_aug/"
-or1_image = "AbbotsWoods_N1_160824_1402_S5mN_OnTrailRelease_0758"
-offr1_image = "AbbotsWoods_N1_160824_1402_N5mN_OffTrailRelease_0759"
-unfam_image = "AbbotsWoods_N1_160824_1402_5mN_UnfamiliarRelease_0762"
+#image_path  = "C:/Users/frogl/Downloads/Box_out/N1/circ_aug/"
+#or1_image = "AbbotsWoods_N1_160824_1402_S5mN_OnTrailRelease_0758"
+#offr1_image = "AbbotsWoods_N1_160824_1402_N5mN_OffTrailRelease_0759"
+#unfam_image = "AbbotsWoods_N1_160824_1402_5mN_UnfamiliarRelease_0762"
 
 tree = "Tree"
 nest = "Nest"
@@ -43,15 +43,15 @@ def plot_pol2cart(distangle,imname="",ax=None, marker="o",markersize=20,markered
         ax = plt.gca()
     x, y = pol2cart(distangle)
     
-    if len(imname) > 2:
+    """if len(imname) > 2:
         plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
         img = plt.imread(image_path+imname+".png")
         img = cv2.resize(img, (25,25))
         im = OffsetImage(img, zoom=1)
         ab = AnnotationBbox(im, (x,y), xycoords='data', frameon=False)
         ax.add_artist(ab)
-    else:
-        plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
+    else:"""
+    plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
     #plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
     return(x, y)
 
@@ -74,13 +74,13 @@ plot_pol2cart(MainTree, imname=tree, markerfacecolor='green', markeredgecolor='g
 plot_pol2cart(tree2, imname=tree, markerfacecolor='green', markeredgecolor='green')
 
 # Plot the release sites
-plot_pol2cart(OR1,imname=or1_image, markersize=10)
-plot_pol2cart(ofR1, imname=offr1_image, markersize=10)
-plot_pol2cart(OR2, markersize=10)
-plot_pol2cart(unfam,imname=unfam_image, markersize=10)
+#plot_pol2cart(OR1,imname=or1_image, markersize=10)
+#plot_pol2cart(ofR1, imname=offr1_image, markersize=10)
+#plot_pol2cart(OR2, markersize=10)
+#plot_pol2cart(unfam,imname=unfam_image, markersize=10)
 
 
-plt.annotate()
+#plt.annotate()
 
 # add NSEW compass
 # ax2.annotate("", xy=(mean_heading_theta, annotation_offset+Arrowx), 

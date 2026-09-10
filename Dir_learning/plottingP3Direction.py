@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import f1_score, accuracy_score, confusion_matrix, ConfusionMatrixDisplay
 import pickle
 import seaborn as sns
-from plotting import check_save_path
+from .plotting import check_save_path
 import os
 import re
 
@@ -28,27 +28,28 @@ def checkSaveName(saveloc, savename):
     return new_name
 
 
-def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_location =None):
+def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_location =None, save_name=None, detach=True):
     #this wasn't designed to be given a list of batches
     #print(len(predictions), len(actual))
     save_location = check_save_path(save_location)
     sns.set()
     #print(predictions)
-    
+    #if detach:
     if type(predictions[0]) != int and type(predictions[0]) != list:
-        #predict_list = [int(t.argmax()) for t in predictions] ##
+        predict_list = [int(t.argmax()) for t in predictions] ##
         #predict_list = [int(t.numpy()) for t in predictions]
         print("check pred type: ",predict_list[0], type(predict_list[0]))
     else:
         predict_list = predictions
-        
+            
     if type(actual[0])!= int:
-        actual = [int(l.argmax()) for l in actual]
-        
+            actual = [int(l.argmax()) for l in actual]
 
+        
+    print(predict_list[0], type(predict_list[0]))
     #actual = [int(np.round(i/10)) for i in actual]
     #print("plot_confusion ACTUAL",np.unique(actual))
-    predict_list = [int(np.round(i/10)) for i in predict_list]
+    #predict_list = [int(np.round(i/10)) for i in predict_list]
     #print("plot_confusion PREDICTION",np.unique(predict_list))
     actual = np.array(actual)
     predict_list = np.array(predict_list)
@@ -60,8 +61,8 @@ def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_l
     font2 = {'family':'serif','color':'darkblue','size':12}
     
     #label = np.zeros(36, dtype='float32') # 360
-    label = np.arange(0, 36, 1)
-    disp_labels = np.arange(0, 36, 1)
+    label = np.arange(0,10)#(0, 36, 1)
+    disp_labels = np.arange(0, 10)#(0, 36, 1)
     #print(f"confmatrx labels  {type(label)}   {label.shape}   {label}")
 
     train_epoch_matrix = confusion_matrix(actual, predict_list, labels = label)
@@ -74,16 +75,16 @@ def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_l
     plt.title(run_name+'\n'+title, font1) #label="Accuracy Curve \n"+title, font1)
     plt.xlabel('Predicted Label', font2)
     plt.ylabel('Target Label', font2)
-    ax = disp.ax_
-    xticks = ax.get_xticks()
-    xticklabels = [label.get_text() for label in ax.get_xticklabels()]
-    yticks = ax.get_yticks()
-    yticklabels = [label.get_text() for label in ax.get_yticklabels()]
-    ax.set_xticks(xticks[::10])
-    ax.set_xticklabels(xticklabels[::10])
+    #ax = disp.ax_
+    #xticks = ax.get_xticks()
+    #xticklabels = [label.get_text() for label in ax.get_xticklabels()]
+    #yticks = ax.get_yticks()
+    #yticklabels = [label.get_text() for label in ax.get_yticklabels()]
+    #ax.set_xticks(xticks[::10])
+    #ax.set_xticklabels(xticklabels[::10])
 
-    ax.set_yticks(yticks[::10])
-    ax.set_yticklabels(yticklabels[::10])
+    #ax.set_yticks(yticks[::10])
+    #ax.set_yticklabels(yticklabels[::10])
     """for label in disp.ax_.get_xticklabels():
         label.set_rotation(45)
         label.set_ha('right')
@@ -91,10 +92,10 @@ def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_l
     #plt.xticks(rotation=45, ha='right', rotation_mode='anchor')
 
     if save_location != None:
-        plt.savefig(save_location+'/'+'Conf_mtrx'+title+run_name+'.png', format='png', bbox_inches="tight",)
+        plt.savefig(save_location+save_name, format='png', bbox_inches="tight",) # '/'+'Conf_mtrx'+title+run_name+'.png'
     else:
         print("Save Location Not Specified!")
-    plt.show()
+    #plt.show()
 
 
 def plot_confusion_mlp(predictions: list, actual: list,

@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import AntTrack.Maps.N2_distDir as N2
-from AntTrack.Maps.map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
+import N2_distDir as N2
+from map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
 from AT_plots import rel2Nest
 
 

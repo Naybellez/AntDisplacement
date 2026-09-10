@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import numpy as np
-from AntTrack.Maps.map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
-import AntTrack.Maps.N1_distDir as N1
+from map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
+import N1_distDir as N1
 from AT_plots import rel2Nest
 
 """
@@ -13,10 +13,10 @@ I would just try to do it and see how it looks and then decide if there is a cle
 
 """
 
-image_path  = "C:/Users/frogl/Downloads/Box_out/N1/circ_aug/"
-or1_image = "AbbotsWoods_N1_160824_1402_S5mN_OnTrailRelease_0758"
-offr1_image = "AbbotsWoods_N1_160824_1402_N5mN_OffTrailRelease_0759"
-unfam_image = "AbbotsWoods_N1_160824_1402_5mN_UnfamiliarRelease_0762"
+#image_path  = "C:/Users/frogl/Downloads/Box_out/N1/circ_aug/"
+#or1_image = "AbbotsWoods_N1_160824_1402_S5mN_OnTrailRelease_0758"
+#offr1_image = "AbbotsWoods_N1_160824_1402_N5mN_OffTrailRelease_0759"
+#unfam_image = "AbbotsWoods_N1_160824_1402_5mN_UnfamiliarRelease_0762"
 
 tree = "Tree"
 tree2 = "tree2"

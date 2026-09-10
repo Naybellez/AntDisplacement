@@ -3,9 +3,12 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import f1_score, accuracy_score, confusion_matrix, ConfusionMatrixDisplay
 import pickle
 import seaborn as sns
-from src.plotting import check_save_path
 import os
 import re
+
+
+from .plotting import check_save_path
+
 
 def checkSaveName(saveloc, savename):
     #print("checkSaveName Start")
@@ -28,22 +31,24 @@ def checkSaveName(saveloc, savename):
     return new_name
 
 
-def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_location =None):
+def plot_confusion(predictions:list, actual:list, title:str, run_name:str,save_location =None, detach=True):
     #this wasn't designed to be given a list of batches
     #print(len(predictions), len(actual))
     save_location = check_save_path(save_location)
     sns.set()
     print("Pure Preds \n ",predictions)
-    
-    if type(predictions[0]) != int and type(predictions[0]) != list:
-        predict_list = [int(t.detach()) for t in predictions] ##
-        #predict_list = [int(t.numpy()) for t in predictions]
-        print("check pred type: ",predict_list[0], type(predict_list[0]))
+    if detach:
+        if type(predictions[0]) != int and type(predictions[0]) != list:
+            predict_list = [int(t.detach()) for t in predictions] ##
+            #predict_list = [int(t.numpy()) for t in predictions]
+            print("check pred type: ",predict_list[0], type(predict_list[0]))
+        else:
+            predict_list = predictions
+        
+        if type(actual[0])!= int:
+            actual = [int(l.detach()) for l in actual]
     else:
         predict_list = predictions
-        
-    if type(actual[0])!= int:
-        actual = [int(l.detach()) for l in actual]
     print(f"actual pre /10 : {actual}")
     print(f"pred pre /10  {predict_list}")
     actual = [int(np.round(i/10)) for i in actual]

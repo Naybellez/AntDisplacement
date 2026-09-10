@@ -48,11 +48,16 @@ def twoPhasePerfPlot(df, df2, accuracy_measure1):
     GoodSims_df = df.copy()#.drop(['Date'], axis=1)
     AllSims_df = df2.copy()
     
-
     #df[accuracy_measure1] = df[accuracy_measure1].apply(lambda x: [float(i) for i in ast.literal_eval(x)])
     av_m1 ="Av_"+str(accuracy_measure1)
+    mapping ={'[452, 144]': '452 X 144', '[226, 72]': '226 X 72', '[113, 36]' : '113 X 36','[57, 18]' : '57 X 18','[29, 9]' : '29 X 9'}
+    
     GoodSims_df[av_m1] = df[accuracy_measure1].apply(np.mean)
+    GoodSims_df['resolution'] = GoodSims_df['resolution'].map(mapping)
+    
     AllSims_df[av_m1] = df2[accuracy_measure1].apply(np.mean)
+    AllSims_df['resolution'] = AllSims_df['resolution'].map(mapping)
+    
 
     #df[accuracy_measure1] = df[accuracy_measure1].apply(lambda x: [float(i) for i in ast.literal_eval(x)])
     #df2[accuracy_measure1] = df2[accuracy_measure1].apply(lambda x: [float(i) for i in ast.literal_eval(x)])
@@ -80,6 +85,11 @@ def twoPhasePerfPlot(df, df2, accuracy_measure1):
 def P3_nonRandomPerformancePlot(df, accuracy_measure1, accuracy_measure2=None, accuracy_measure3=None):
     GoodSims_df = df.copy()#.drop(['Date'], axis=1)
 
+    mapping ={'[452, 144]': '452 X 144', '[226, 72]': '226 X 72', '[113, 36]' : '113 X 36','[57, 18]' : '57 X 18','[29, 9]' : '29 X 9'}
+    GoodSims_df['resolution'] = GoodSims_df['resolution'].map(mapping)   
+    print(GoodSims_df['resolution'].head(2))
+    #GoodSims_df['model_name'] = GoodSims_df['model_name'].replace({'[452, 144]': '452 X 144', '[226, 72]': '226 X 72', '[113, 36]' : '113 X 36','[57, 18]' : '57 X 18','[29, 9]' : '29 X 9'})
+
 
     #df[accuracy_measure1] = df[accuracy_measure1].apply(lambda x: [float(i) for i in ast.literal_eval(x)])
     av_m1 ="Av_"+str(accuracy_measure1)
@@ -93,7 +103,6 @@ def P3_nonRandomPerformancePlot(df, accuracy_measure1, accuracy_measure2=None, a
     for ax in g.axes.flat:
         #ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha='right')
         ax.tick_params(axis='x', rotation=45, labelsize=10)
-
     #g.set_ylabels(ylab)
     g.set_xlabels('Model')
 
@@ -114,7 +123,7 @@ def P3ModelPerformancePlot(df, accuracy_measure1, accuracy_measure2=None, accura
     g = sns.boxplot(data =df, x = "resolution", y = av_m1)
 
     #g.set_xticks(range(len(av_m1)))
-    labs = ["452, 144", "226, 72", "113, 36", "57, 18", "29, 9", "15, 5", "8, 3"]
+    labs = ["452 X 144", "226 X 72", "113 X 36", "57 X 18", "29 X 9", "15 X 5", "8 X 3"]
     g.set_xticks(range(len(labs)), labs, rotation = 45)
     if accuracy_measure1 == "TESTAccBase":
         ylab = "Accuracy"

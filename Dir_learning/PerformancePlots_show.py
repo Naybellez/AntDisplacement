@@ -1,14 +1,17 @@
 
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
 
-from PerformancePlots_fncs import print_best_sims, get_20,print_all_sims,get_means
+from PerformancePlots_fncs import print_best_sims, get_20,print_all_sims,get_means,P3_nonRandomPerformancePlot, twoPhasePerfPlot
 from P3_SimulationData_Combined import df_all_all_everything
 
 non_random, failed_perfermance = print_best_sims(df_all_all_everything, 30, title="RoughPerformance4")
 
 #count_sims(non_random, sf="Learned")
 #count_sims(failed_perfermance, sf="Failed")
+
+fig_dir = "C:/Users/frogl/OneDrive/Desktop/P3_plots/"
 
 
 print(non_random.head())
@@ -37,9 +40,9 @@ all_20Sims = get_20(non_random_minus)
 # All sims include random tests
 filtered_all = print_all_sims(df_all_all_everything, threshold=0)
 filtered_all_metrics = get_means(filtered_all)
-#P3_nonRandomPerformancePlot(filtered_all_metrics, "Mean_TESTAccBase")
-#plt.savefig(fig_dir+"allIncRand_1307.png", dpi=500)
-#plt.show()
+"""P3_nonRandomPerformancePlot(filtered_all_metrics, "Mean_TESTAccBase")
+plt.savefig(fig_dir+"allIncRand_090926.png", dpi=500)
+plt.show()"""
 
 
 #P3_nonRandomPerformancePlot(filtered_all_metrics, "Mean_TESTAccPeakDist")
@@ -47,13 +50,13 @@ filtered_all_metrics = get_means(filtered_all)
 #plt.show()
 
 # all plot ?
-#twoPhasePerfPlot(df = all_20Sims, df2 = filtered_all_metrics, accuracy_measure1 = "Mean_TESTAccBase")
-#plt.savefig(fig_dir+"allIncRand_MRTestAcc_1307.png", dpi=500)
-#plt.show()
+twoPhasePerfPlot(df = all_20Sims, df2 = filtered_all_metrics, accuracy_measure1 = "Mean_TESTAccBase")
+plt.savefig(fig_dir+"allIncRand_MRTestAcc_090926.png", dpi=500)
+plt.show()
 
-#twoPhasePerfPlot(df = all_20Sims, df2 = filtered_all_metrics, accuracy_measure1 = "Mean_TESTAccPeakDist")
-#plt.savefig(fig_dir+"allIncRand_MeanPeakDist_1307.png", dpi=500)
-#plt.show()
+twoPhasePerfPlot(df = all_20Sims, df2 = filtered_all_metrics, accuracy_measure1 = "Mean_TESTAccPeakDist")
+plt.savefig(fig_dir+"allIncRand_MeanPeakDist_090926.png", dpi=500)
+plt.show()
  
 
 
