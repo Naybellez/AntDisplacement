@@ -1,6 +1,10 @@
-image_path = "C:/Users/frogl/Downloads/IDSW_Centered/"
+
+# Holds set information like file paths
+#
+local_path = "/../.././"
+image_path = local_path+"/IDSW_Centered/"
 
 secondsperday = 86400
-
-pickle_path = "C:/Users/frogl/LecunBackup_repo/AntvisBackup/IDF/LowerRes/[57, 18]/"
+res = "[57, 18]" # change to use data for specific image resolution
+pickle_path = local_path+f"/IDF/LowerRes/{res}/"
 

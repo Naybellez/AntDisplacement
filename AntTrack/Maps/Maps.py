@@ -1,22 +1,17 @@
 import matplotlib.pyplot as plt
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import numpy as np
-from map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
+from map_funcs import plot_pol2cart,  pol2cart,  ImageHandler, plot_releasemarker, draw_details
 import N1_distDir as N1
-from AT_plots import rel2Nest
 
+"""
+Creates site map for Nest 1 (Wigwam)
+"""
 """
 From releases towards nest it was more or leas a straight line within the trail. 
 Beeline vs trail to tree differ slightly but I would just try to have a wide coloured shade (similar to my snac talk slide) that has the releases in it and ends ar the trees. 
 You can say in the figure legend that trail is not showing accurate trail width and edges. 
 I would just try to do it and see how it looks and then decide if there is a clear way of doinh it or not.
-
 """
-
-#image_path  = "C:/Users/frogl/Downloads/Box_out/N1/circ_aug/"
-#or1_image = "AbbotsWoods_N1_160824_1402_S5mN_OnTrailRelease_0758"
-#offr1_image = "AbbotsWoods_N1_160824_1402_N5mN_OffTrailRelease_0759"
-#unfam_image = "AbbotsWoods_N1_160824_1402_5mN_UnfamiliarRelease_0762"
 
 tree = "Tree"
 tree2 = "tree2"
@@ -40,10 +35,6 @@ trianglesize = 25
 s = figsize/2
 plt.xlim(-s,s*2)
 plt.ylim(-s,s*2)
-
-# plot the two main foraging routes
-#MainTCoods = plot_tracks(N1.MainTree, offset=0.1)
-#Tree2Coords = plot_tracks(N1.tree2, offset=0.1)
 
 
 # Main Tree
@@ -69,12 +60,6 @@ plot_releasemarker(N1.ofR1, N1.ofR1H[1], marker_colour = N1.ofR1_colour, msize=m
 plot_releasemarker(N1.OR2, N1.OR2H[1], marker_colour = N1.OR2_colour, msize=msize, trianglesize=trianglesize)
 plot_releasemarker(N1.unfam, N1.unfamH[1], marker_colour = N1.unfam_colour, msize=msize, trianglesize=trianglesize)
 
-
-# testing relative T pos
-#plot_vector(N1.OR1, N1.MainTree)
-#plot_vector(N1.ofR1, N1.MainTree)
-#plot_vector(N1.OR2, N1.MainTree)
-#plot_vector(N1.unfam, N1.MainTree)
 
 # add NSEW compass # add NSEW compass # add NSEW compass # add NSEW compass # add NSEW compass 
 # Create compass in the corner
@@ -124,11 +109,7 @@ legend_elements = [
            markeredgecolor='black', markeredgewidth=0.8,
            markersize=msize, label='Distant'),
 ]
-"""
-Line2D([0], [0], marker=(3, 0, 0),color='none', markerfacecolor='orange',
-           markeredgecolor='black', markeredgewidth=0.8,
-           markersize=msize, label='Mean Heading Direction'),
-"""
+
 # --- PNG image entries ---
 tree_handle  = mpatches.Patch(label='Tree 1')
 tree_handle2  = mpatches.Patch(label='Tree 2')
@@ -154,6 +135,4 @@ plt.gca().set_aspect('equal', adjustable='box')
 ax.set_yticklabels([])
 ax.set_xticklabels([])
 # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW # SAVE AND SHOW 
-#ax.axis('off')
 plt.savefig("C:/Users/frogl/OneDrive/Desktop/plotting_tree/MapN1_c"+".jpg", format='jpg', bbox_inches="tight", dpi=500)
-#plt.show()

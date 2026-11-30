@@ -1,13 +1,8 @@
-import numpy as np
-from PIL import Image
-import matplotlib.pyplot as plt
-from matplotlib.gridspec import GridSpec
-from IDFs_inone import sort_imagesby_loc, sort_by_datetime, get_rollDifferences
-from Sorting_functions import get_Outliers
-import pickle
-import cv2
 
-dataPath= "C:/Users/frogl/Downloads/IDSW_Centered/"
+from IDFs_inone import sort_imagesby_loc, sort_by_datetime
+
+local_path = "../../.././"
+dataPath= local_path+"/IDSW_Centered/"
 
 LocationSortedImages = sort_imagesby_loc(dataPath)
 

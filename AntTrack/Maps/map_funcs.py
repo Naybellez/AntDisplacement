@@ -1,10 +1,15 @@
+# Functions used to create the site map for the ant tracking study
 
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
-
+from matplotlib.transforms import Affine2D
+from PIL import Image
 import numpy as np
 
 def pol2cart(distangle):
+    # transforms polar coordinates to Cartesian coordinates.
+    # takes in tuple of radians and degrees
+    # Returns coordinate as x, y
     dist, angle = distangle
     x = dist * np.sin(angle)
     y = dist * np.cos(angle)
@@ -12,16 +17,20 @@ def pol2cart(distangle):
 
 
 
-def plot_pol2cart(distangle,imname="",image_path="", ax=None, marker="o",markersize=15,markeredgecolor='k',markerfacecolor='cyan'):
-    # plots a circle or image at single x,y coord
-    import cv2
+def plot_pol2cart(distangle, image_path="", imname="", ax=None, marker="o",markersize=15,markeredgecolor='k',markerfacecolor='cyan'):
+    # Required: distangle (polar coordinate position)
+    # Optional: image_path, image_name -> provide path to image to use as marker
+    #           ax -> axis to use, matplotlib marker attributes (marker, markersize, markeredgecolor, markerfacecolor)
+    # plots a image or circle at single x,y coord
+    # returns tuple of x, y
     if ax is None:
         ax = plt.gca()
     x, y = pol2cart(distangle)
     print(x, y)
     
     if len(imname) > 2:
-        #plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
+        import cv2
+        # Plot image if path provided, else plot a marker
         img = plt.imread(image_path+imname+".png")
         img = cv2.resize(img, (markersize,markersize))
         im = OffsetImage(img, zoom=1)
@@ -29,10 +38,11 @@ def plot_pol2cart(distangle,imname="",image_path="", ax=None, marker="o",markers
         ax.add_artist(ab)
     else:
         plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
-    #plt.plot(x, y, marker=marker, markersize=markersize, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor)
     return(x, y)
+
 def draw_details(distance, offset_labelpos, offset_tracks, path_colour, rotation, textsize, yadjust=0, linepos=None):
     import matplotlib.patheffects as pe
+    # Handles placing map objects
     coords = plot_tracks(distance, offset=offset_tracks, colour=path_colour)
     if linepos is None:
         middle = int(len(coords[0])/2)
@@ -44,40 +54,29 @@ def draw_details(distance, offset_labelpos, offset_tracks, path_colour, rotation
     plt.text(*label_position, f"{distance[0]}m", ha='center', va='center', fontsize=textsize, weight='bold', c= path_colour, rotation=rotation, path_effects=[pe.withStroke(linewidth=2, foreground='grey')])
 
 def plot_tracks(distangle, ax=None, colour='pink', offset=0):
+    # Plots dashed straight line 
+    # Takes in distangle (tuple of polar coordinates), ax,
+    # optional: colour, offset (value)
     if ax is None:
         ax = plt.gca()
-    x,y = pol2cart(distangle)
-    X = np.linspace(0,x, num=50)
-    X = [x+offset for x in X]
-    Y = np.linspace(0, y, num=50)
-    Y = [y+ offset for y in Y]
+    x,y = pol2cart(distangle) # cartesian coords
+    X = np.linspace(0,x, num=50) # create line for X
+    X = [x+offset for x in X] # add offset
+    Y = np.linspace(0, y, num=50) # create line for Y
+    Y = [y+offset for y in Y] # add offset
     plt.plot(X, Y, linestyle='--', color=colour, alpha=0.5)
     return (X,Y)
 
-def plot_vector(release, tree):
-    orx, ory = pol2cart(release) # coords of on route 1 release
-    tx, ty = pol2cart(tree)
-    #relatve_angle = np.arctan2(tx-orx,ty-ory)
-    #orTx, orTy = pol2cart((OR1[0], relatve_angle))
-    X_lin = np.linspace(orx,tx, num=20)
-    y_lin = np.linspace(ory,ty, num=20)
-    plt.plot(X_lin, y_lin, 'r+')
 
-
-import matplotlib.markers as mmarkers
-from matplotlib.transforms import Affine2D
-def plot_releasemarker(release_location, mean_heading, msize, trianglesize, marker_colour=None, ax=None, gap=20):
-    from AT_plots import rel2Nest
+def plot_releasemarker(release_location, msize, marker_colour=None, ax=None):
+    # Handles plotting release marker type
     ax = plt.gca()
 
     if marker_colour is None:
         marker_colour = "#5BC7B8"
 
-    plot_pol2cart(release_location, markerfacecolor=marker_colour, markersize=msize) # plot location marker (blue circle markersize =15)
-    ox, oy = pol2cart(release_location)
-    hrad = rel2Nest(mean_heading)
-    #hrad = mean_heading
-    #plot_heading_triangle(ax, ox, oy, hrad, gap=gap, marker_size=trianglesize)
+    plot_pol2cart(release_location, markerfacecolor=marker_colour, markersize=msize) # plot location marker 
+
 
 def plot_heading_triangle(ax, ox, oy, heading_deg, color='orange', marker_size=25, gap=8):
     """
@@ -109,17 +108,14 @@ def plot_heading_triangle(ax, ox, oy, heading_deg, color='orange', marker_size=2
             color=color, linestyle='None', markeredgecolor='black', markeredgewidth=1,clip_on=False)
 
 
-
-
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
-from PIL import Image
-
 class ImageHandler:
+    # For legend creation. 
+    # Images uased as markers can be displayed in the legend.
     def __init__(self, image_path, zoom=0.05):
         self.image_path = image_path
         self.zoom = zoom
 
-    def legend_artist(self, legend, orig_handle, fontsize, handlebox):
+    def legend_artist(self, legend, handlebox):
         img = np.array(Image.open(self.image_path))
         oi = OffsetImage(img, zoom=self.zoom)
         oi.image.axes = legend.axes  # important - link to the axes

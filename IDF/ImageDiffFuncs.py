@@ -1,18 +1,8 @@
 import Checking_sorteddata_findPatterns as Sorted
-from PIL import Image, ImageChops
-import numpy as np
-
-# Location 1
-"""fig = plt.figure(figsize=(8,6))
-ax = fig.add_subplot(121)
-ax2 = fig.add_subplot(122)
-ax.imshow(Image.open(dataPath+loc1_refImage))
-ax2.imshow(Image.open(dataPath+SortedLoc1[1][96]))
-plt.show()
-"""
-
+from PIL import ImageChops
 
 def get_sorted(loctionNumber):
+    # Sort IDF data and return sorted groups
     if loctionNumber == 1:
         return Sorted.SortedLoc1, Sorted.loc1_refImage, Sorted.Loc1_outlierIndexes, Sorted.Loc1_InlierIndexes
     elif loctionNumber == 2:
@@ -38,31 +28,10 @@ def get_sorted(loctionNumber):
     else:
         print("get_sorted: UNRECOGNISED VALUE INPUTTED")
 
-def ImageChannelSum(image, ax):
-        import matplotlib.pyplot as plt
-        width, height, channels = image.shape
 
-        r=0
-        g=0
-        b=0
-        for w in range(width):
-            for h in range(height):
-                _r = int(image[w,h,0])
-                _g = int(image[w,h,1])
-                _b = int(image[w,h,2])
-                r += _r
-                b += _b
-                g += _g
-        r = r/(width*height)
-        g = g/(width*height)
-        b = b/(width*height)
-        #print(r)
-        #print(g)
-        #print(b)
-        ax.bar(['r', 'g', 'b'],[r, g, b])
-        #plt.show()
 
 def plot_ImageDiff(location:int):
+    # Creates multiplot of IDF data
     import matplotlib.pyplot as plt
     from matplotlib.gridspec import GridSpec
     from PIL import Image
@@ -97,28 +66,16 @@ def plot_ImageDiff(location:int):
         axb3 = fig.add_subplot(gs[-2, 2])
         axb4 = fig.add_subplot(gs[-2, 3])
 
-        
         axc1 = fig.add_subplot(gs[-1, 0])
         axc2 = fig.add_subplot(gs[-1, 1])
         axc3 = fig.add_subplot(gs[-1, 2])
         axc4 = fig.add_subplot(gs[-1, 3])
-        #axc1 = fig.add_subplot(gs[-1, 0])
-        #axc1U = fig.add_subplot(gs[-1, 1])
-        #axc2 = fig.add_subplot(gs[-1, 2])
-        #axc2U = fig.add_subplot(gs[-1, 3])
-        #axc3 = fig.add_subplot(gs[-1, 4])
-        #axc3U = fig.add_subplot(gs[-1, 5])
-        #axc4 = fig.add_subplot(gs[-1, 6])
-        #axc4U = fig.add_subplot(gs[-1, 7])
 
         axa1.imshow(Image.open(Sorted.dataPath+sortedLoc[1][i+1]))
         axa2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i+1]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB))
-        #ImageChannelSum(cv2.cvtColor((cv2.imread(Sorted.dataPath+sortedLoc[1][i+1]) - cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB), axa3)
         
         diff = ImageChops.difference(Image.open(Sorted.dataPath+sortedLoc[1][i+1]), Image.open(Sorted.dataPath+referenceImage))
-        #axa3.set_title(np.array(diff).sum())
 
-        #ax2.imshow(cv2.cvtColor((cv2.imread(Sorted.dataPath+referenceImage)), cv2.COLOR_BGR2RGB) - cv2.imread(Sorted.dataPath+sortedLoc[1][i]))
         axa1.get_xaxis().set_visible(False)
         axa1.get_yaxis().set_visible(False)
         axa2.get_xaxis().set_visible(False)
@@ -197,20 +154,6 @@ def plot_ImageDiff(location:int):
     fig.suptitle(f"Location {location}", y=0.97)
     inlierY = axc3.get_ylim()[1]
     print(inlierY)
-    #fig.text(0.45, abs(inlierY), "Non outliers", ha='center', va='top', fontsize=8,c="#E0BD24", weight='bold') # 0.26
     axb2.set_title("Non outliers", ha='center', va='top', fontsize=8,c="#E0BD24", weight='bold', y=1.2)
-    #fig.text(0.7, 0.59, "Comparison \n Minus \n Reference", ha='center', va='top', fontsize=8)
-    #fig.subplots_adjust(wspace=0.00001)
-    plt.savefig("C:/Users/frogl/Downloads/CurrentMinusREF"+str(location)+"_1-6e7_"+".png", bbox_inches='tight', dpi=500)
+    plt.savefig("/CurrentMinusREF"+str(location)+"_1-6e7_"+".png", bbox_inches='tight', dpi=500)
     plt.show()
-
-
-"""imagediff = cv2.imread(dataPath+SortedLoc2[1][14]) - cv2.imread(dataPath+loc2_refImage)
-plt.imshow(imagediff)
-plt.show()
-imagediff = cv2.imread(dataPath+SortedLoc2[1][155]) - cv2.imread(dataPath+loc2_refImage)
-plt.imshow(imagediff)
-plt.show()
-imagediff = cv2.imread(dataPath+SortedLoc2[1][257]) - cv2.imread(dataPath+loc2_refImage)
-plt.imshow(imagediff)
-plt.show()"""

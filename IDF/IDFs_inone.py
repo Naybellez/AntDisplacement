@@ -1,24 +1,14 @@
 import os
 import os.path
-
-
 import numpy as np
 import matplotlib.pyplot as plt
-
 from matplotlib.lines import Line2D
-from datetime import datetime, date, timedelta
-
-import mpl_toolkits.mplot3d
-from mpl_toolkits.mplot3d import Axes3D 
-from matplotlib.gridspec import GridSpec
-
+from datetime import datetime, timedelta
 import cv2
-import PIL 
 from PIL import Image, ImageChops
-
 import pickle
 
-def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/SAves/", seasons=True, entries=11, hasData=False, res= [452, 144]):
+def IDF_handler(image_path, save_path = "../SAves/", seasons=True, entries=11, hasData=False, res= [452, 144]):
 
     # have specific folder for these specific sets of data
     # count files in folder  --- num
@@ -30,18 +20,14 @@ def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/S
         if os.path.exists(save_path):
             with open(file, "rb") as f:
                 loc_roll_diffs, loc_names = pickle.load(f)
-                #print(len(loc_names))#, loc_names[0])
-                #print("IDF handler. loc_names", loc_names)
     
     
     else:
         images_by_loc = sort_imagesby_loc(image_path)
-        #print(len(images_by_loc), images_by_loc[:][0])
         loc_names = [i[0] for i in images_by_loc]
         sorted_by_datetime = sort_by_datetime(images_by_loc)
         loc_roll_diffs = get_roll_diffs(sorted_by_datetime, image_path, res = res) #
         # time is in loc_roll_diffs[:][2][2]
-        #print("IDF handler. loc_names", loc_names)
         if not os.path.exists(save_path):
             os.makedir(save_path)
         with open(file, "wb") as f:
@@ -52,37 +38,24 @@ def IDF_handler(image_path, save_path = "C:/Users/frogl/pythoncode/lecunBackUp/S
 
 
 def IDF_Blankhandler(image_path, seasons=True, entries=11):
+    # Handles creating multiplot with no plotted data
+    # useful for testing plot spacing
     images_by_loc = sort_imagesby_loc(image_path)
     loc_names = [i[0] for i in images_by_loc]
-    #print("IDF blank handler. loc_names", loc_names)
 
     Blankmultiplot(loc_names,loc_names=loc_names, seasons=seasons, entries= entries)
 
 
 def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition = "", entries=11, seasons=True): #  w_space=-0.45, h_space=0.01,
+    # Creates the multiplot with no plotted data
     cols = ['2D', '3D']
     rows = ['Location']
-    blank = cv2.imread("C:/Users/frogl/LecunBackup_repo/AntvisBackup/Assets/WhiteBlank.jpg")
+    blank = cv2.imread(".../AntvisBackup/Assets/WhiteBlank.jpg")
     rownum = int(np.ceil(entries / 2))
     wrap_num = entries - rownum
 
     f, axarr = plt.subplots(rownum, 4, figsize=(23, 23), gridspec_kw = {'wspace':w_space, 'hspace':h_space, 'width_ratios':[1, 1, 1, 1]},subplot_kw={'projection': '3d'}) # , constrained_layout=True
 
-    """
-    colvar1 = 0
-    colvar2 = 2#3
-    
-    for location in range(len(chosen_figs)):
-        row = location
-        if row > rownum-1:
-            row -= rownum
-            colvar1 = 1#3
-            colvar2 = 4#6
-        for col in range(colvar1, colvar2):
-            
-            if col == 0 or col == 2:
-    
-    """
     colvar1 = 0
     colvar2 = 3#3
     print(f"len chosen figs {len(chosen_figs)}")
@@ -95,7 +68,6 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
         for col in range(colvar1, colvar2):
             if col == 0 and row == 5:
                 plt.imshow(blank)
-                #plt.show()
             if col == 0 or col == 2: #1 4
                 continue
             elif col == 1 or col == 3: # 2 5
@@ -105,10 +77,8 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
 
     # Add Row Labels
     for row in range(rownum):
-        #if row == 5 and 
         loc_left = loc_names[row]
         print(f"location name {loc_left}")
-        #print("Blank Multiplot. row in range row labels. loc left", loc_left)
         if loc_left.upper() =='l6'.upper():
             print(f"loc 6 has been activated!")
             continue
@@ -143,8 +113,6 @@ def Blankmultiplot(chosen_figs,loc_names, w_space=0.01, h_space=0.2, condition =
 def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", entries=11, seasons=True, save_path="/Downloads/"): #  w_space=-0.45, h_space=0.01,
     cols = ['2D', '3D']
     rows = ['Location']
-    # time is in chosen_figs[k][2][2]
-
     
     rownum = int(np.ceil(entries / 2))
     wrap_num = entries - rownum
@@ -177,7 +145,6 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
                 axarr[i, j].set_position([pos.x0, pos.y0, pos.width, pos.height])#+0.02
 
 
-    #print('len chosen figs',len(chosen_figs))
     #                          x           y
     fig.lines.append(Line2D([0.49, 0.49], [0.15, 0.85], # Line to visually split multiplot into 2
                     transform=fig.transFigure,
@@ -197,8 +164,6 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
             colvar1 = 2#3
             colvar2 = 4#6
         for col in range(colvar1, colvar2):
-            #print('its a col')
-            #print(col)
             
             if col == 0 or col == 2:
                 # 2D version of plot
@@ -267,7 +232,7 @@ def multiplot(chosen_figs,loc_names, w_space=0.2, h_space=0.3, condition = "", e
     #plt.show()
 
 def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, azm=0, count_cent=1, locname ="", save_loc = '/its/home/nn268/antvis/antvis/optics/Captains_Log/IDF/rIDF/Multi/Unwrapped/', start_date="", seasons=True):
-    
+    # Handles creating multiplot with data
     rolls = np.arange(-226, 226, 1)
 
     if rotate_axis == False: # 3D
@@ -279,22 +244,15 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
         ax1.set_xlabel('Time (days)', fontweight='bold')
         ax1.set_ylabel('min r IDF', fontweight='bold', rotation='vertical')
     
-    
-    #width = 452
     mins = []
     dates = []
-    #times = []
     count = 0
     
-    ## [location[0], startdate, example_outs]
     for _, dateresults in enumerate(example_outs):
-        # dateresults = [timeSinceRef(s), tuple(rotation, result), TimeImageTaken]
         dates.append(dateresults[0])
-        #times.append(dateresults[][])
         count +=1
         ridf_vals = []
         for resulttuple in dateresults[1]:
-            #[name, rotations, time]
             ridf_vals.append(resulttuple[1]) # rotations
 
         c_map = {"spring": '#50c878',
@@ -330,14 +288,10 @@ def threeD_imageDiffPlot_forMulti(example_outs,ax1, rotate_axis=False, elv=0, az
     if rotate_axis:
         ax1.plot(dates, mins, color = 'navy', alpha=0.6)
 
-        #addition = 'rotate'+'e'+str(elv)+'azim'+str(azm)
-    #else:
-    #    addition = '3d'
-    #plt.savefig(save_loc+f"rIDF_{locname}_{addition}_forMulti.jpg", dpi=500, pad_inches=0)
-    #plt.show()
-#return fig
 
 def find_savepath(name, type):
+    # returns appropriate folder to save to
+    # categorises by location
     types = ['rIDF', 'tIDF']
     if type not in types:
         print(f'{type} not recognised path')
@@ -368,6 +322,9 @@ def find_savepath(name, type):
         
 
 def sort_imagesby_loc(image_path):
+    # Sort images by location
+    # uses location code in file name
+    # Returns nested list
     l1 = []
     l2 = []
     l3 = []
@@ -417,8 +374,8 @@ def sort_by_datetime(images_by_loc):
     return date_sorted
 
 def get_equinox(input_date):
-    #print(len(date))
-    #print(date)
+    # Handles categorising image samples by season
+    # Uses equinoxes and solctice to mark sgtart of season
     year = str(input_date.year)[2:4]
     year = int(year)
     #print("in equinox    ",year)

@@ -1,5 +1,5 @@
 from ImageDiffFuncs import plot_ImageDiff
-
+# individual image difference plots
 
 plot_ImageDiff(1)# location:int,  dataPath:str, referenceImage)
 plot_ImageDiff(3)
@@ -7,12 +7,6 @@ plot_ImageDiff(7)
 plot_ImageDiff(10)
 plot_ImageDiff(11)
 
-# Below: None with ridf vals >= 1.6e^7
-##plot_ImageDiff(2)
-##plot_ImageDiff(4)
-##plot_ImageDiff(5)
-##plot_ImageDiff(8)
-##plot_ImageDiff(9)
 
 
 # Added +1 to the i index. first image of sorted list used a reference for idf. and not included in ridf results.

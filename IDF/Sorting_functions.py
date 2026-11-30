@@ -1,7 +1,9 @@
 import matplotlib.pyplot as plt
 
-def print_outliers(orderedPickles, picklePath="C:/Users/frogl/LecunBackup_repo/AntvisBackup/IDF/"):
+def print_outliers(orderedPickles, picklePath=".../AntvisBackup/IDF/"): #replace picklePath with local path to pickled data
     import pickle
+    # Handles retriveing 'outlier' datapoints (those with largest deviations from the reference)
+    # returns list of outliers called 'devients' 
     print("")
     devients = []
     for i in range(len(orderedPickles)):
@@ -17,6 +19,7 @@ def print_outliers(orderedPickles, picklePath="C:/Users/frogl/LecunBackup_repo/A
 
 
 def get_Outliers(sortedlocation, show=False, setval=False):
+    # Calculates and returns IDF datapoints with the largest deviations from reference image.
     results = []
     mins = []
     x = 1.3e7
@@ -35,7 +38,6 @@ def get_Outliers(sortedlocation, show=False, setval=False):
 
     devient = []
     for idx, i in enumerate(mins):
-        #print("All i's: ",i)
         if i > x:
             print("i > x : ",i)
             devient.append((idx, i))

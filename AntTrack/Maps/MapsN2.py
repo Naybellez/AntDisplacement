@@ -1,9 +1,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import N2_distDir as N2
-from map_funcs import plot_tracks, plot_pol2cart, plot_vector, pol2cart, plot_heading_triangle, ImageHandler, plot_releasemarker, draw_details
-from AT_plots import rel2Nest
-
+from map_funcs import  plot_pol2cart,  pol2cart,  ImageHandler, plot_releasemarker, draw_details
+"""
+Creates map for Nest 2 (NewNest)
+"""
 
 tree = "Tree"
 nest = "Nest"
@@ -29,7 +30,6 @@ plt.ylim(-s/2, s*2-5)
 
 
 # Plot important features
-#plot_pol2cart(N2.Nest, markerfacecolor='brown', markeredgecolor='red',)
 # Nest # Tree
 plot_pol2cart(N2.Nest,imname=nest,markerfacecolor='brown', markeredgecolor='red', markersize=nestsize) 
 plot_pol2cart(N2.MainTree, imname=tree,markerfacecolor='green', markeredgecolor='green', markersize=treesize)
@@ -98,18 +98,7 @@ for ang, lab in zip(compassAngles, comapssLabels):
 from matplotlib.lines import Line2D
 import matplotlib.patches as mpatches
 msize = msize/2
-"""
-Nest
-MainTree
-OR1B-
-OR1-
-OR1C-
-ofR1-
-OR2
-unfam1
-unfam2
-unfam3
-"""
+
 legend_elements = [
       Line2D([0], [0], marker='o', color='w', markerfacecolor=N2.OR1B_colour,
            markeredgecolor='black', markeredgewidth=0.8,
@@ -136,11 +125,7 @@ legend_elements = [
            markeredgecolor='black', markeredgewidth=0.8,
            markersize=msize, label='Distant 3'),
 ]
-"""
-Line2D([0], [0], marker=(3, 0, 0),color='none', markerfacecolor='orange',
-           markeredgecolor='black', markeredgewidth=0.8,
-           markersize=msize, label='Mean Heading Direction'),
-"""
+
 tree_handle  = mpatches.Patch(label='Tree')
 nest_handle  = mpatches.Patch(label='Nest')
 
